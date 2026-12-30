@@ -34,5 +34,6 @@ A paleta foi verificada para daltonismo entre vizinhos na ordem fixa, em tema cl
 
 - Área de toque mínima de 44 px em botões e campos. Raio de 8 px em controles e 14 px em painéis.
 - Campos sempre com rótulo visível; o erro aparece junto do campo e diz como resolver.
+- Em telas menores, a navegação é uma barra escura flutuante. Um azulejo amarelo marca a tela atual, desliza até o item tocado e gira ao assentar. Os nomes ficam sempre visíveis.
 - Janelas sobem do rodapé no celular e ficam no centro em telas maiores.
 - Filtros e ordenação vivem na URL, para poder voltar, recarregar e compartilhar.
