@@ -5,8 +5,10 @@ import { I18nProvider } from 'react-aria-components'
 import { Route, Routes } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { Estrutura } from '@/components/Estrutura'
+import { SessaoProvider } from '@/components/SessaoProvider'
 import { EmObras } from '@/views/EmObras'
 
+const Entrar = lazy(() => import('@/views/Entrar'))
 const NaoEncontrada = lazy(() => import('@/views/NaoEncontrada'))
 
 const criarCliente = () => new QueryClient({
@@ -19,16 +21,19 @@ export default function App() {
     <I18nProvider locale="pt-BR">
       <MotionConfig reducedMotion="user">
         <QueryClientProvider client={cliente}>
-          <Routes>
-            <Route element={<Estrutura />}>
-              <Route index element={<EmObras />} />
-              <Route path="*" element={<NaoEncontrada />} />
-            </Route>
-          </Routes>
-          <Toaster
-            position="top-center"
-            toastOptions={{ className: '!rounded-controle !border-rejunte !bg-esmalte !font-sans !text-base !text-tinta' }}
-          />
+          <SessaoProvider>
+            <Routes>
+              <Route element={<Estrutura />}>
+                <Route index element={<EmObras />} />
+                <Route path="entrar" element={<Entrar />} />
+                <Route path="*" element={<NaoEncontrada />} />
+              </Route>
+            </Routes>
+            <Toaster
+              position="top-center"
+              toastOptions={{ className: '!rounded-controle !border-rejunte !bg-esmalte !font-sans !text-base !text-tinta' }}
+            />
+          </SessaoProvider>
         </QueryClientProvider>
       </MotionConfig>
     </I18nProvider>
