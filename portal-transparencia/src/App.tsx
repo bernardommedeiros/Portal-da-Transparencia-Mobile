@@ -2,11 +2,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MotionConfig } from 'motion/react'
 import { lazy, useState } from 'react'
 import { I18nProvider } from 'react-aria-components'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { Estrutura } from '@/components/Estrutura'
 import { SessaoProvider } from '@/components/SessaoProvider'
-import { EmObras } from '@/views/EmObras'
+import { Inicio } from '@/views/Inicio'
 
 const Entrar = lazy(() => import('@/views/Entrar'))
 const NaoEncontrada = lazy(() => import('@/views/NaoEncontrada'))
@@ -24,7 +24,8 @@ export default function App() {
           <SessaoProvider>
             <Routes>
               <Route element={<Estrutura />}>
-                <Route index element={<EmObras />} />
+                <Route index element={<Inicio />} />
+                <Route path="dashboard" element={<Navigate to="/" replace />} />
                 <Route path="entrar" element={<Entrar />} />
                 <Route path="*" element={<NaoEncontrada />} />
               </Route>
