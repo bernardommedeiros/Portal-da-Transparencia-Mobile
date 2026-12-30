@@ -1,4 +1,4 @@
-import { HouseIcon, MoonIcon, ReceiptIcon, SignInIcon, SignOutIcon, SunIcon } from '@phosphor-icons/react'
+import { BuildingsIcon, HouseIcon, MoonIcon, ReceiptIcon, SignInIcon, SignOutIcon, StorefrontIcon, SunIcon } from '@phosphor-icons/react'
 import { Suspense, useEffect, useRef } from 'react'
 import { Button } from 'react-aria-components'
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
@@ -12,6 +12,8 @@ import { cn } from '@/lib/utils'
 const NAVEGACAO = [
   { para: '/', nome: 'Início', Icone: HouseIcon },
   { para: '/despesas', nome: 'Despesas', Icone: ReceiptIcon },
+  { para: '/orgaos', nome: 'Órgãos', Icone: BuildingsIcon },
+  { para: '/fornecedores', nome: 'Fornecedores', Icone: StorefrontIcon },
 ]
 
 function Marca() {
@@ -72,7 +74,7 @@ function Cabecalho() {
 function BarraInferior() {
   return (
     <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-30 border-t bg-louca pb-[env(safe-area-inset-bottom)] lg:hidden">
-      <ul className="mx-auto flex max-w-lg justify-around px-1">
+      <ul className="mx-auto flex max-w-lg justify-between px-1">
         {NAVEGACAO.map(({ para, nome, Icone }) => (
           <li key={para}>
             <NavLink to={para} end={para === '/'} className="flex min-h-15 flex-col items-center justify-center gap-0.5 text-xs font-semibold">

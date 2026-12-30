@@ -19,7 +19,7 @@ O Portal da Transparência mostra gastos públicos fictícios para qualquer pess
 | Lista de despesas | `feat/lista-despesas` | Pronto |
 | Página da despesa e comprovante | `feat/pagina-despesa` | Pronto |
 | Cadastro e edição de despesa | `feat/cadastro-despesa` | Pronto |
-| Órgãos e fornecedores | `feat/orgaos-fornecedores` | A fazer |
+| Órgãos e fornecedores | `feat/orgaos-fornecedores` | Pronto |
 | Gráficos | `feat/graficos` | A fazer |
 
 Cada módulo novo do quadro aparece em `src/App.tsx` (rota) e em `NAVEGACAO`, dentro de `src/components/Estrutura.tsx` (menu).
@@ -67,6 +67,7 @@ Bernardo pediu commits sem abrir pull request.
 - **Sessão:** o token fica no `localStorage`. Um 401 com token gravado apaga o token e dispara `EVENTO_SESSAO_EXPIRADA`, que avisa a pessoa. `ExigeLogin` protege as rotas de gestão e devolve a pessoa à página pedida.
 - **Dinheiro é somado em centavos** (`somar`), e `repartir` distribui sempre exatamente 100 azulejos.
 - **Filtros e ordenação vivem na URL**, para poder voltar, recarregar e compartilhar.
+- **CNPJ alfanumérico** é aceito e validado em `src/lib/documento.ts`, com a mesma regra da API.
 
 ## Armadilhas já encontradas
 
@@ -79,7 +80,7 @@ Bernardo pediu commits sem abrir pull request.
 
 ## O que falta
 
-- Próximo módulo: **Órgãos e fornecedores**, na branch `feat/orgaos-fornecedores`. O código aprovado de todos os módulos está na branch `claude/project-thread-wy3wm0`; traga de lá só os arquivos do módulo.
+- Próximo módulo: **Gráficos**, na branch `feat/graficos`. O código aprovado de todos os módulos está na branch `claude/project-thread-wy3wm0`; traga de lá só os arquivos do módulo.
 - Testar em um aparelho Android de verdade.
 - Conferir no Android o envio de comprovante pela câmera.
 - Publicar a API. Sem ela, a versão publicada não tem dados. Bernardo disse que não há urgência.
