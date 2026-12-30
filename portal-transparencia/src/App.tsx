@@ -8,6 +8,7 @@ import { Estrutura } from '@/components/Estrutura'
 import { SessaoProvider } from '@/components/SessaoProvider'
 import { Inicio } from '@/views/Inicio'
 
+const Despesas = lazy(() => import('@/views/Despesas'))
 const Entrar = lazy(() => import('@/views/Entrar'))
 const NaoEncontrada = lazy(() => import('@/views/NaoEncontrada'))
 
@@ -26,6 +27,7 @@ export default function App() {
               <Route element={<Estrutura />}>
                 <Route index element={<Inicio />} />
                 <Route path="dashboard" element={<Navigate to="/" replace />} />
+                <Route path="despesas" element={<Despesas />} />
                 <Route path="entrar" element={<Entrar />} />
                 <Route path="*" element={<NaoEncontrada />} />
               </Route>
