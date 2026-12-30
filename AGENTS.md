@@ -17,7 +17,7 @@ O Portal da Transparência mostra gastos públicos fictícios para qualquer pess
 | Acesso (login e sessão) | `feat/acesso` | Pronto |
 | Início | `feat/inicio` | Pronto |
 | Lista de despesas | `feat/lista-despesas` | Pronto |
-| Página da despesa e comprovante | `feat/pagina-despesa` | A fazer |
+| Página da despesa e comprovante | `feat/pagina-despesa` | Pronto |
 | Cadastro e edição de despesa | `feat/cadastro-despesa` | A fazer |
 | Órgãos e fornecedores | `feat/orgaos-fornecedores` | A fazer |
 | Gráficos | `feat/graficos` | A fazer |
@@ -71,6 +71,7 @@ Bernardo pediu commits sem abrir pull request.
 ## Armadilhas já encontradas
 
 - Ligar o campo de busca direto à URL faz perder letras de quem digita rápido. `CampoBusca` guarda o texto e só grava na URL depois de uma pausa; há teste para isso.
+- Não invalide a consulta `comprovante` depois de excluir uma despesa: ela é buscada de novo e volta 404.
 - O NumberFlow não funciona no jsdom; o teste do início o substitui.
 - O jsdom não tem `matchMedia` nem `ResizeObserver`; `src/test/setup.ts` cobre os dois.
 - O ESLint impede exportar hook e componente no mesmo arquivo, e reatribuir variáveis durante a renderização.
@@ -78,7 +79,8 @@ Bernardo pediu commits sem abrir pull request.
 
 ## O que falta
 
-- Próximo módulo: **Página da despesa e comprovante**, na branch `feat/pagina-despesa`. O código aprovado de todos os módulos está na branch `claude/project-thread-wy3wm0`; traga de lá só os arquivos do módulo.
+- Próximo módulo: **Cadastro e edição de despesa**, na branch `feat/cadastro-despesa`. O código aprovado de todos os módulos está na branch `claude/project-thread-wy3wm0`; traga de lá só os arquivos do módulo.
 - Testar em um aparelho Android de verdade.
+- Conferir no Android o envio de comprovante pela câmera.
 - Publicar a API. Sem ela, a versão publicada não tem dados. Bernardo disse que não há urgência.
 - Na API, levar para `dev` a correção do limite de login (branch `claude/project-thread-wy3wm0` de lá). Sem ela, quem fez cinco consultas em um minuto não consegue entrar. Depende da aprovação de Bernardo.
