@@ -21,7 +21,7 @@ O Portal da Transparência mostra gastos públicos fictícios para qualquer pess
 | Cadastro e edição de despesa | `feat/cadastro-despesa` | Pronto |
 | Órgãos e fornecedores | `feat/orgaos-fornecedores` | Pronto |
 | Gráficos | `feat/graficos` | Pronto |
-| Cor do órgão no cadastro | `feat/cor-do-orgao` | Pronto no app; a API precisa da branch citada em "O que falta" |
+| Cor do órgão no cadastro | `feat/cor-do-orgao` | Pronto; a API grava a cor na `dev` dela |
 
 Cada módulo novo do quadro aparece em `src/App.tsx` (rota) e em `NAVEGACAO`, dentro de `src/components/Estrutura.tsx` (menu).
 
@@ -88,4 +88,3 @@ Bernardo pediu commits sem abrir pull request.
 - Testar em um aparelho Android de verdade.
 - Conferir no Android o envio de comprovante pela câmera.
 - Publicar a API. Sem ela, a versão publicada não tem dados. Bernardo disse que não há urgência.
-- Na API, levar para `dev` a branch `claude/project-thread-wy3wm0` de lá. Ela grava a cor do órgão (sem ela, a escolha é ignorada) e corrige o limite de login: hoje, quem fez cinco consultas em um minuto não consegue entrar. Depende da aprovação de Bernardo.
