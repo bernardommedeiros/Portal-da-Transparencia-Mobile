@@ -1,4 +1,4 @@
-import { BuildingsIcon, HouseIcon, MoonIcon, ReceiptIcon, SignInIcon, SignOutIcon, StorefrontIcon, SunIcon } from '@phosphor-icons/react'
+import { BuildingsIcon, ChartPieSliceIcon, HouseIcon, MoonIcon, ReceiptIcon, SignInIcon, SignOutIcon, StorefrontIcon, SunIcon } from '@phosphor-icons/react'
 import { Suspense, useEffect, useRef } from 'react'
 import { Button } from 'react-aria-components'
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 
 const NAVEGACAO = [
   { para: '/', nome: 'Início', Icone: HouseIcon },
+  { para: '/graficos', nome: 'Gráficos', Icone: ChartPieSliceIcon },
   { para: '/despesas', nome: 'Despesas', Icone: ReceiptIcon },
   { para: '/orgaos', nome: 'Órgãos', Icone: BuildingsIcon },
   { para: '/fornecedores', nome: 'Fornecedores', Icone: StorefrontIcon },
