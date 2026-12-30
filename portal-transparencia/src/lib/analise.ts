@@ -1,0 +1,72 @@
+import type { Despesa, TipoEntidade } from '@/types/api.types'
+import { chaveMes } from '@/lib/formato'
+
+export interface Grupo {
+  /** null é a soma dos grupos que não couberam no painel. */
+  id: number | null
+  nome: string
+  total: number
+  quantidade: number
+}
+
+/** Soma em centavos, para não acumular erro de ponto flutuante. */
+export const somar = (despesas: Despesa[]) =>
+  despesas.reduce((s, d) => s + Math.round(Number(d.valor) * 100), 0) / 100
+
+export function agrupar(despesas: Despesa[], tipo: TipoEntidade): Grupo[] {
+  const porId = new Map<number, { nome: string; itens: Despesa[] }>()
+  for (const d of despesas) {
+    const { id, name } = d[tipo]
+    const grupo = porId.get(id)
+    if (grupo) grupo.itens.push(d)
+    else porId.set(id, { nome: name, itens: [d] })
+  }
+  return [...porId]
+    .map(([id, g]) => ({ id, nome: g.nome, total: somar(g.itens), quantidade: g.itens.length }))
+    .sort((a, b) => b.total - a.total)
+}
+
+/** Mantém os maiores e junta o resto, porque o painel só distingue bem até oito identidades. */
+export function limitar(grupos: Grupo[], maximo = 8): Grupo[] {
+  // "Outros 1" ocuparia o mesmo espaço que o nome de quem ficou de fora.
+  if (grupos.length <= maximo + 1) return grupos
+  const resto = grupos.slice(maximo)
+  return [
+    ...grupos.slice(0, maximo),
+    {
+      id: null,
+      nome: `Outros ${resto.length}`,
+      total: resto.reduce((s, g) => s + g.total, 0),
+      quantidade: resto.reduce((s, g) => s + g.quantidade, 0),
+    },
+  ]
+}
+
+/** Reparte as peças pelo método dos maiores restos: a soma dá sempre o total de peças. */
+export function repartir(grupos: Grupo[], pecas = 100): number[] {
+  const total = grupos.reduce((s, g) => s + g.total, 0)
+  if (total === 0) return grupos.map(() => 0)
+  const exatos = grupos.map((g) => (g.total / total) * pecas)
+  const partes = exatos.map(Math.floor)
+  const faltam = pecas - partes.reduce((s, n) => s + n, 0)
+  exatos
+    .map((e, i) => ({ i, resto: e - Math.floor(e) }))
+    .sort((a, b) => b.resto - a.resto)
+    .slice(0, faltam)
+    .forEach(({ i }) => partes[i]++)
+  return partes
+}
+
+/** Os últimos meses, contando o atual, do mais antigo ao mais novo. */
+export function ultimosMeses(quantos: number, hoje = new Date()) {
+  return Array.from({ length: quantos }, (_, i) => chaveMes(new Date(hoje.getFullYear(), hoje.getMonth() - quantos + 1 + i, 1)))
+}
+
+/** Inclui os meses que não tiveram despesa. */
+export function porMes(despesas: Despesa[], quantos = 12) {
+  const chaves = ultimosMeses(quantos)
+  return chaves.map((mes) => {
+    const itens = despesas.filter((d) => chaveMes(d.created_at) === mes)
+    return { mes, total: somar(itens), quantidade: itens.length }
+  })
+}

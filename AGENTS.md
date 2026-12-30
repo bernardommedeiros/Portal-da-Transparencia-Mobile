@@ -15,7 +15,7 @@ O Portal da Transparência mostra gastos públicos fictícios para qualquer pess
 | :--- | :--- | :--- |
 | Base visual e navegação | `feat/base-visual` | Pronto |
 | Acesso (login e sessão) | `feat/acesso` | Pronto |
-| Início | `feat/inicio` | A fazer |
+| Início | `feat/inicio` | Pronto |
 | Lista de despesas | `feat/lista-despesas` | A fazer |
 | Página da despesa e comprovante | `feat/pagina-despesa` | A fazer |
 | Cadastro e edição de despesa | `feat/cadastro-despesa` | A fazer |
@@ -65,16 +65,18 @@ Bernardo pediu commits sem abrir pull request.
 - **Cor é dado.** Os oito matizes pertencem a órgãos e fornecedores e seguem o `id`, nunca a posição. A interface em si só usa tinta e louça.
 - **A lista completa de despesas fica no navegador.** `/despesas` devolve tudo, e painel, totais, busca e gráficos saem dessa lista. Se a API ganhar busca e paginação, mudam `src/hooks/dados.ts` e a tela Despesas.
 - **Sessão:** o token fica no `localStorage`. Um 401 com token gravado apaga o token e dispara `EVENTO_SESSAO_EXPIRADA`, que avisa a pessoa. `ExigeLogin` protege as rotas de gestão e devolve a pessoa à página pedida.
+- **Dinheiro é somado em centavos** (`somar`), e `repartir` distribui sempre exatamente 100 azulejos.
 
 ## Armadilhas já encontradas
 
+- O NumberFlow não funciona no jsdom; o teste do início o substitui.
 - O jsdom não tem `matchMedia` nem `ResizeObserver`; `src/test/setup.ts` cobre os dois.
 - O ESLint impede exportar hook e componente no mesmo arquivo, e reatribuir variáveis durante a renderização.
 - O arquivo `.env` não vai para o git. Nunca grave chaves no repositório, que é público.
 
 ## O que falta
 
-- Próximo módulo: **Início**, na branch `feat/inicio`. O código aprovado de todos os módulos está na branch `claude/project-thread-wy3wm0`; traga de lá só os arquivos do módulo.
+- Próximo módulo: **Lista de despesas**, na branch `feat/lista-despesas`. O código aprovado de todos os módulos está na branch `claude/project-thread-wy3wm0`; traga de lá só os arquivos do módulo.
 - Testar em um aparelho Android de verdade.
 - Publicar a API. Sem ela, a versão publicada não tem dados. Bernardo disse que não há urgência.
 - Na API, levar para `dev` a correção do limite de login (branch `claude/project-thread-wy3wm0` de lá). Sem ela, quem fez cinco consultas em um minuto não consegue entrar. Depende da aprovação de Bernardo.
