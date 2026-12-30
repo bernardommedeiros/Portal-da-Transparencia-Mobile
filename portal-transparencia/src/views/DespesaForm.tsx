@@ -96,11 +96,11 @@ function Formulario({ despesa, orgaos, fornecedores }: Props) {
       )} />
       <Controller control={control} name="valor" render={({ field: { value, onChange, onBlur, ref }, fieldState }) => (
         <CampoMoeda
-          rotulo="Valor" className="sm:max-w-60" ref={ref}
+          rotulo="Valor" guardarLinhaDoErro ref={ref}
           valor={value ?? null} aoMudar={(v) => onChange(v ?? undefined)} aoSair={onBlur} erro={fieldState.error?.message}
         />
       )} />
-      <div className="mt-2 flex flex-col-reverse gap-3 sm:flex-row">
+      <div className="flex flex-col-reverse gap-3 sm:flex-row">
         <Link to={despesa ? `/despesas/${despesa.id}` : '/despesas'} className={botao('contorno')}>Cancelar</Link>
         <Botao type="submit" isPending={salvar.isPending}>{despesa ? 'Salvar alterações' : 'Registrar despesa'}</Botao>
       </div>
