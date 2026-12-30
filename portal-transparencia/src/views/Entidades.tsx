@@ -94,7 +94,7 @@ export default function Entidades({ tipo }: { tipo: TipoEntidade }) {
               {achadas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA).map((l) => (
                 <li key={l.id}>
                   <Link to={`${rota}/${l.id}`} className="group -mx-3 grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 rounded-controle px-3 py-4 hover:bg-lavado md:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_10rem]">
-                    <Azulejo id={l.id} className="size-14" />
+                    <Azulejo de={l} className="size-14" />
                     <span className="min-w-0">
                       <span className="block text-lg leading-snug font-semibold group-hover:underline group-hover:underline-offset-4">{l.name}</span>
                       <span className="numeros block text-sm text-tinta-media">{l.documento && `${l.documento} · `}{plural(l.quantidade, 'despesa', 'despesas')}</span>

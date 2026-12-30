@@ -1,10 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Controller, useForm } from 'react-hook-form'
+import { useState } from 'react'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
+import { CorDoOrgao } from '@/components/CorDoOrgao'
 import { Botao } from '@/components/ui/Botao'
 import { CampoTexto } from '@/components/ui/Campos'
 import { Janela } from '@/components/ui/Janela'
-import { useSalvar } from '@/hooks/dados'
+import { useOrgaos, useSalvar } from '@/hooks/dados'
+import { identidade } from '@/lib/azulejo'
+import { sugerirCores } from '@/lib/cores'
 import { documentoValido, formatarDocumento } from '@/lib/documento'
 import { ENTIDADES } from '@/lib/entidades'
 import { fornecedoresService, orgaosService } from '@/services/portal'
@@ -35,24 +39,31 @@ export function EntidadeForm({ aberta, ...props }: Props) {
 }
 
 function Formulario({ tipo, atual, aoFechar }: Omit<Props, 'aberta'>) {
-  const salvar = useSalvar(
-    (dados: { name: string; document: string }): Promise<Orgao> => {
-      if (tipo === 'fornecedor') return atual ? fornecedoresService.editar(atual.id, dados) : fornecedoresService.criar(dados)
-      const { name } = dados
-      return atual ? orgaosService.editar(atual.id, { name }) : orgaosService.criar({ name })
-    },
-    atual ? 'Alterações salvas.' : `${tipo === 'orgao' ? 'Órgão' : 'Fornecedor'} cadastrado.`,
-  )
   const { control, handleSubmit } = useForm({
     resolver: zodResolver(esquemas[tipo]),
     defaultValues: { name: atual?.name ?? '', document: atual && 'document' in atual ? atual.document : '' },
   })
+  const nome = useWatch({ control, name: 'name' })
+  const orgaos = useOrgaos()
+  const outros = (orgaos.data ?? []).filter((o) => o.id !== atual?.id)
+  // Num órgão novo, a cor acompanha a primeira sugestão até a pessoa escolher outra.
+  const [escolhida, setEscolhida] = useState(() => (atual ? identidade(atual).cor : undefined))
+  const cor = escolhida ?? sugerirCores(nome, outros)[0].cor
+  const salvar = useSalvar(
+    (dados: { name: string; document: string }): Promise<Orgao | Fornecedor> => {
+      if (tipo === 'fornecedor') return atual ? fornecedoresService.editar(atual.id, dados) : fornecedoresService.criar(dados)
+      const { name } = dados
+      return atual ? orgaosService.editar(atual.id, { name, cor }) : orgaosService.criar({ name, cor })
+    },
+    atual ? 'Alterações salvas.' : `${tipo === 'orgao' ? 'Órgão' : 'Fornecedor'} cadastrado.`,
+  )
 
   return (
     <form onSubmit={handleSubmit((dados) => salvar.mutate(dados, { onSuccess: aoFechar }))} noValidate className="flex flex-col gap-5">
       <Controller control={control} name="name" render={({ field, fieldState }) => (
         <CampoTexto rotulo="Nome" autoFocus {...field} erro={fieldState.error?.message} />
       )} />
+      {tipo === 'orgao' && <CorDoOrgao nome={nome} atual={atual} outros={outros} valor={cor} aoMudar={setEscolhida} />}
       {tipo === 'fornecedor' && (
         <Controller control={control} name="document" render={({ field, fieldState }) => (
           <CampoTexto

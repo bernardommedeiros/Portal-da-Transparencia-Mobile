@@ -83,7 +83,7 @@ function Formulario({ despesa, orgaos, fornecedores }: Props) {
       <Controller control={control} name="orgao_id" render={({ field: { value, onChange, onBlur, ref }, fieldState }) => (
         <BuscaOpcao
           rotulo="Quem gastou (órgão)" placeholder="Digite para buscar" ref={ref}
-          opcoes={orgaos.map((o) => ({ id: o.id, nome: o.name, marca: <Azulejo id={o.id} className="size-7" /> }))}
+          opcoes={orgaos.map((o) => ({ id: o.id, nome: o.name, marca: <Azulejo de={o} className="size-7" /> }))}
           valor={value ?? null} aoMudar={onChange} aoSair={onBlur} erro={fieldState.error?.message}
         />
       )} />

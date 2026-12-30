@@ -17,11 +17,17 @@ export interface Identidade {
   motivo: number
 }
 
+/** Quem tem azulejo: um órgão, um fornecedor ou, com id null, a soma dos demais. */
+export interface Peca extends Partial<Identidade> {
+  id: number | null
+}
+
 /**
- * A identidade segue o id, nunca a posição no ranking: filtrar não repinta ninguém.
- * Depois do oitavo id a cor se repete, mas com outro motivo.
+ * O órgão traz a cor escolhida no cadastro e a forma sorteada pela API. Para o fornecedor, as duas saem do id;
+ * depois do oitavo a cor se repete, mas com outro motivo. Nunca dependem do ranking: filtrar não repinta ninguém.
  */
-export function identidade(id: number | null): Identidade {
+export function identidade({ id, cor, motivo }: Peca): Identidade {
+  if (cor !== undefined && motivo !== undefined) return { cor, motivo }
   if (id === null) return { cor: 0, motivo: 2 }
   const i = Math.max(0, id - 1)
   return { cor: (i % 8) + 1, motivo: (i + Math.floor(i / 8) * 3) % 8 }
@@ -31,7 +37,7 @@ export function identidade(id: number | null): Identidade {
 export const giro = (celula: number) => (((celula * 2654435761) >>> 0) >>> 13) % 4 * 90
 
 /** Expõe a identidade como variáveis, para a página inteira vestir a cor do órgão ou fornecedor. */
-export function vestir(id: number | null): CSSProperties {
-  const { cor } = identidade(id)
+export function vestir(peca: Peca): CSSProperties {
+  const { cor } = identidade(peca)
   return { '--cor': `var(--az-${cor})`, '--cor-m': `var(--az-${cor}-m)`, '--cor-t': `var(--az-${cor}-t)` } as CSSProperties
 }

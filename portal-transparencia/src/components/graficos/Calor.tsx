@@ -48,7 +48,7 @@ export function Calor({ despesas, tipo, quantosMeses, filtro }: Props) {
           {linhas.map((l) => (
             <tr key={l.id}>
               <th scope="row" className="pr-2 text-left text-sm leading-tight font-normal">
-                <span className="flex items-center gap-2.5"><Azulejo id={l.id} className="size-7" /><span className="sr-only md:not-sr-only">{l.nome}</span></span>
+                <span className="flex items-center gap-2.5"><Azulejo de={l} className="size-7" /><span className="sr-only md:not-sr-only">{l.nome}</span></span>
               </th>
               {l.meses.map((m) => {
                 const texto = `${l.nome}, ${nomeMes(m.mes).toLowerCase()}: ${moeda(m.total)}`

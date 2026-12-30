@@ -54,7 +54,7 @@ export default function Entrar() {
         </form>
       </div>
       <div aria-hidden className="hidden grid-cols-6 gap-[2px] md:grid">
-        {Array.from({ length: 36 }, (_, i) => <Azulejo key={i} id={((i * 3 + Math.floor(i / 6)) % 8) + 1} rotacao={giro(i)} className="size-full" />)}
+        {Array.from({ length: 36 }, (_, i) => <Azulejo key={i} de={{ id: ((i * 3 + Math.floor(i / 6)) % 8) + 1 }} rotacao={giro(i)} className="size-full" />)}
       </div>
     </div>
   )
