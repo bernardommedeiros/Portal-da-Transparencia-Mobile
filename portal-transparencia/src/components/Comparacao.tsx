@@ -29,7 +29,7 @@ export function Comparacao({ despesa, parecidas }: { despesa: Despesa; parecidas
                 <Link
                   to={`/despesas/${d.id}`}
                   aria-current={esta ? 'page' : undefined}
-                  aria-label={`${moeda(Number(d.valor))}, ${d.orgao.name}, ${data(d.created_at)}`}
+                  aria-label={`${moeda(Number(d.valor))}, ${d.orgao.name}, ${data(d.data_despesa)}`}
                   onPointerEnter={() => setApontada(d)}
                   onFocus={() => setApontada(d)}
                   onBlur={() => setApontada(undefined)}
@@ -50,7 +50,7 @@ export function Comparacao({ despesa, parecidas }: { despesa: Despesa; parecidas
         </div>
       </div>
       <p aria-live="polite" className="mt-4 min-h-12 text-sm text-tinta-media">
-        <strong className="numeros text-tinta">{moeda(Number(foco.valor))}</strong> · {foco.orgao.name} · {data(foco.created_at)}{foco.id === despesa.id && ' (esta despesa)'}
+        <strong className="numeros text-tinta">{moeda(Number(foco.valor))}</strong> · {foco.orgao.name} · {data(foco.data_despesa)}{foco.id === despesa.id && ' (esta despesa)'}
       </p>
     </div>
   )

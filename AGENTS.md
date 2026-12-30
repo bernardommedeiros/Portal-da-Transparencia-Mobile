@@ -23,6 +23,7 @@ O Portal da Transparência mostra gastos públicos fictícios para qualquer pess
 | Gráficos | `feat/graficos` | Pronto |
 | Cor do órgão no cadastro | `feat/cor-do-orgao` | Pronto; a API grava a cor na `dev` dela |
 | Barra de navegação do celular (Mosaico) | `feat/barra-mosaico` | Pronto |
+| Data da despesa | `claude/project-thread-169llq` | Pronto; precisa da API com `data_despesa` |
 
 Cada módulo novo do quadro aparece em `src/App.tsx` (rota) e em `NAVEGACAO`, dentro de `src/components/Estrutura.tsx` (menu).
 
@@ -71,6 +72,7 @@ Bernardo pediu commits sem abrir pull request.
 - **Cor é dado.** Os oito matizes pertencem a órgãos e fornecedores, nunca à posição no ranking. A interface em si só usa tinta e louça.
 - **Cor e forma do órgão vêm da API** (`cor` de 1 a 8, `motivo` de 0 a 7). A pessoa escolhe a cor em `CorDoOrgao`, com sugestões de `src/lib/cores.ts`; a API sorteia a forma sem repetir na mesma cor. Fornecedores, e órgãos de uma API antiga, calculam as duas pelo `id`. Passe o objeto inteiro a `identidade`, `vestir` e `<Azulejo de>`, não só o id.
 - **A lista completa de despesas fica no navegador.** `/despesas` devolve tudo, e painel, totais, busca e gráficos saem dessa lista. Se a API ganhar busca e paginação, mudam `src/hooks/dados.ts` e a tela Despesas.
+- **Meses e gráficos usam `data_despesa`**, o dia em que o gasto aconteceu. `created_at` é só o momento do cadastro e aparece apenas na página da despesa. As despesas anteriores ao campo receberam da API o dia do cadastro. No formulário a data começa vazia, para um gasto antigo não ir parar no mês atual por descuido.
 - **Sessão:** o token fica no `localStorage`. Um 401 com token gravado apaga o token e dispara `EVENTO_SESSAO_EXPIRADA`, que avisa a pessoa. `ExigeLogin` protege as rotas de gestão e devolve a pessoa à página pedida.
 - **Dinheiro é somado em centavos** (`somar`), e `repartir` distribui sempre exatamente 100 azulejos.
 - **Filtros e ordenação vivem na URL**, para poder voltar, recarregar e compartilhar.
@@ -79,6 +81,7 @@ Bernardo pediu commits sem abrir pull request.
 
 ## Armadilhas já encontradas
 
+- `new Date('2026-03-01')` é meia-noite em UTC: no Brasil, cai em 28 de fevereiro e no mês errado. Datas sem hora passam por `data`, `dataLonga`, `chaveDia` ou `chaveMes`, em `src/lib/formato.ts`.
 - Ligar o campo de busca direto à URL faz perder letras de quem digita rápido. `CampoBusca` guarda o texto e só grava na URL depois de uma pausa; há teste para isso.
 - Não invalide a consulta `comprovante` depois de excluir uma despesa: ela é buscada de novo e volta 404.
 - O Nivo não aceita `defs` de tipo próprio na pizza. As fatias usam `url(#fatia-…)` com um `<pattern>` nosso.

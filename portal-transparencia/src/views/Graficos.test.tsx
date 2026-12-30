@@ -16,3 +16,10 @@ it('oferece saída quando o recorte não tem despesas', async () => {
   abrir('/graficos?orgao=2')
   expect(await screen.findByText('Nenhuma despesa neste recorte')).toBeVisible()
 })
+
+it('deixa fora do período um gasto antigo cadastrado hoje', async () => {
+  usarApiFalsa([novaDespesa(1), novaDespesa(2, { valor: '900.00', data_despesa: '2020-03-01' })])
+  abrir('/graficos')
+  expect(await screen.findByText('Total no período')).toBeVisible()
+  expect(screen.queryByText(/900,00/)).toBeNull()
+})

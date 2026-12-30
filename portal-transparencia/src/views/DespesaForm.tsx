@@ -4,20 +4,28 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { z } from 'zod'
 import { Azulejo } from '@/components/Azulejo'
 import { Botao } from '@/components/ui/Botao'
-import { BuscaOpcao, CampoMoeda, CampoTexto } from '@/components/ui/Campos'
+import { BuscaOpcao, CampoData, CampoMoeda, CampoTexto } from '@/components/ui/Campos'
 import { CarregandoLista, Falha } from '@/components/ui/Estados'
 import { botao } from '@/components/ui/estilos'
 import { useDespesas, useFornecedores, useOrgaos, useSalvar } from '@/hooks/dados'
 import { useTitulo } from '@/hooks/useTitulo'
+import { chaveDia } from '@/lib/formato'
 import { despesasService } from '@/services/portal'
 import type { Despesa, DespesaPayload, Fornecedor, Orgao } from '@/types/api.types'
 import NaoEncontrada from '@/views/NaoEncontrada'
+
+/** Um ano digitado pela metade, como 0026, também é uma data válida para o navegador. */
+const PRIMEIRO_DIA = '1900-01-01'
 
 const esquema = z.object({
   descricao: z.string().trim().min(1, 'Descreva o que foi comprado ou contratado.').max(255, 'Use até 255 caracteres.'),
   orgao_id: z.number('Escolha o órgão que fez o gasto.'),
   fornecedor_id: z.number('Escolha quem recebeu o pagamento.'),
   valor: z.number('Informe o valor pago.').positive('O valor precisa ser maior que zero.').max(9_999_999_999_999.99, 'O valor é alto demais.'),
+  data_despesa: z.string()
+    .min(1, 'Informe o dia em que o gasto aconteceu.')
+    .refine((dia) => !dia || dia >= PRIMEIRO_DIA, 'Confira o ano, com quatro dígitos.')
+    .refine((dia) => dia <= chaveDia(new Date()), 'A data não pode ser futura.'),
 })
 
 export default function DespesaForm() {
@@ -67,6 +75,8 @@ function Formulario({ despesa, orgaos, fornecedores }: Props) {
       orgao_id: despesa?.orgao_id,
       fornecedor_id: despesa?.fornecedor_id,
       valor: despesa ? Number(despesa.valor) : undefined,
+      // Começa vazia: já vir com hoje faria um gasto antigo cair no mês errado sem ninguém notar.
+      data_despesa: despesa?.data_despesa ?? '',
     },
   })
 
@@ -92,6 +102,13 @@ function Formulario({ despesa, orgaos, fornecedores }: Props) {
           rotulo="Quem recebeu (fornecedor)" placeholder="Digite para buscar" ref={ref}
           opcoes={fornecedores.map((f) => ({ id: f.id, nome: f.name, detalhe: f.document }))}
           valor={value ?? null} aoMudar={onChange} aoSair={onBlur} erro={fieldState.error?.message}
+        />
+      )} />
+      <Controller control={control} name="data_despesa" render={({ field: { value, onChange, onBlur, ref }, fieldState }) => (
+        <CampoData
+          rotulo="Data da despesa" ajuda="O dia em que o gasto aconteceu, mesmo que já faça tempo." ref={ref}
+          minimo={PRIMEIRO_DIA} maximo={chaveDia(new Date())}
+          valor={value} aoMudar={onChange} aoSair={onBlur} erro={fieldState.error?.message}
         />
       )} />
       <Controller control={control} name="valor" render={({ field: { value, onChange, onBlur, ref }, fieldState }) => (

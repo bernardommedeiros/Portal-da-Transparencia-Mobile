@@ -3,9 +3,9 @@ import { filtrarDespesas, ordenarDespesas } from '@/lib/filtros'
 import { novaDespesa } from '@/test/apiFalsa'
 
 const despesas = [
-  novaDespesa(1, { valor: '50.00', created_at: '2026-01-10T12:00:00Z' }),
-  novaDespesa(2, { descricao: 'Vigilância patrimonial', valor: '900.00', fornecedor_id: 2, comprovante_path: 'a.pdf', created_at: '2026-03-10T12:00:00Z' }),
-  novaDespesa(3, { valor: '300.00', orgao_id: 2, created_at: '2026-02-10T12:00:00Z' }),
+  novaDespesa(1, { valor: '50.00', data_despesa: '2026-01-10' }),
+  novaDespesa(2, { descricao: 'Vigilância patrimonial', valor: '900.00', fornecedor_id: 2, comprovante_path: 'a.pdf', data_despesa: '2026-03-10' }),
+  novaDespesa(3, { valor: '300.00', orgao_id: 2, data_despesa: '2026-02-10' }),
 ]
 const ids = (busca: string) => filtrarDespesas(despesas, new URLSearchParams(busca)).map((d) => d.id)
 

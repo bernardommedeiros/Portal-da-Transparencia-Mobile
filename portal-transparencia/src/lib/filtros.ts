@@ -18,7 +18,7 @@ export function filtrarDespesas(despesas: Despesa[], filtros: URLSearchParams) {
     const valor = Number(d.valor)
     if (f('orgao') && String(d.orgao_id) !== f('orgao')) return false
     if (f('fornecedor') && String(d.fornecedor_id) !== f('fornecedor')) return false
-    if (f('mes') && chaveMes(d.created_at) !== f('mes')) return false
+    if (f('mes') && chaveMes(d.data_despesa) !== f('mes')) return false
     if (f('min') && valor < Number(f('min'))) return false
     if (f('max') && valor > Number(f('max'))) return false
     if (f('comprovante') && (f('comprovante') === 'sim') !== !!d.comprovante_path) return false
@@ -29,7 +29,7 @@ export function filtrarDespesas(despesas: Despesa[], filtros: URLSearchParams) {
 }
 
 export function ordenarDespesas(despesas: Despesa[], ordem: Ordem) {
-  const porData = (a: Despesa, b: Despesa) => b.created_at.localeCompare(a.created_at) || b.id - a.id
+  const porData = (a: Despesa, b: Despesa) => b.data_despesa.localeCompare(a.data_despesa) || b.id - a.id
   const porValor = (a: Despesa, b: Despesa) => Number(b.valor) - Number(a.valor) || b.id - a.id
   const comparar = {
     recente: porData,
