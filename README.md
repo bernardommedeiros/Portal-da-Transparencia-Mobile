@@ -144,6 +144,11 @@ npx cap run android
 1. Abra o navegador de sua preferência.
 2. Acesse o endereço `http://localhost:5173`.
 
+### Sem a API: modo de demonstração
+Para ver o app sem subir a API, use `npm run demo` no lugar de `npm run dev`. Ele abre com dados fictícios. Em **Entrar**, qualquer e-mail válido e qualquer senha dão acesso à gestão; não use os seus. Nada sai do navegador, e recarregar a página desfaz as mudanças.
+
+`npm run build:demo` gera essa mesma versão em `dist/`.
+
 ---
 
 ## 🧪 Testes
@@ -164,6 +169,7 @@ Para continuar o desenvolvimento, comece pelo guia em [AGENTS.md](AGENTS.md).
 | `src/lib` | Regras sem interface: somas, filtros, CPF/CNPJ, formatos e identidade dos azulejos. |
 | `src/hooks` | Dados da API, sessão, tema e título da página. |
 | `src/services` | Cliente Axios, token e rotas da API. |
+| `src/demo` | API em memória e dados fictícios do modo de demonstração. |
 | `src/types` | Contratos da API. |
 | `src/test` | API falsa e apoio aos testes. |
 
