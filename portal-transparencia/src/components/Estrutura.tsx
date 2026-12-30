@@ -21,7 +21,7 @@ function Marca() {
   return (
     <Link to="/" className="flex items-center gap-2.5 rounded-controle font-display text-lg leading-none font-bold">
       <span aria-hidden className="grid shrink-0 grid-cols-2 gap-px">
-        {[1, 2, 3, 5].map((id) => <Azulejo key={id} id={id} className="size-4" />)}
+        {[1, 2, 3, 5].map((id) => <Azulejo key={id} de={{ id }} className="size-4" />)}
       </span>
       <span>Portal da<br className="sm:hidden" /> Transparência</span>
     </Link>
@@ -99,7 +99,7 @@ function Rodape() {
   return (
     <footer className="mt-20">
       <div aria-hidden className="flex h-10 overflow-hidden sm:h-14">
-        {Array.from({ length: 64 }, (_, i) => <Azulejo key={i} id={((i * 5) % 8) + 1} rotacao={giro(i)} className="size-10 sm:size-14" />)}
+        {Array.from({ length: 64 }, (_, i) => <Azulejo key={i} de={{ id: ((i * 5) % 8) + 1 }} rotacao={giro(i)} className="size-10 sm:size-14" />)}
       </div>
       <div className="bg-noite text-[#f6f9f8]">
         <div className="faixa flex flex-col gap-4 py-8 pb-28 sm:flex-row sm:justify-between lg:pb-8">

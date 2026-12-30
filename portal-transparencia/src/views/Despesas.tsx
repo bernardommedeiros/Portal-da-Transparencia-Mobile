@@ -81,7 +81,7 @@ export default function Despesas() {
 
   const filtros = (
     <>
-      {escolha('orgao', 'Órgão', [todos('Todos os órgãos'), ...orgaos.map((o) => ({ id: String(o.id), nome: o.name, marca: <Azulejo id={o.id} className="size-7" /> }))])}
+      {escolha('orgao', 'Órgão', [todos('Todos os órgãos'), ...orgaos.map((o) => ({ id: String(o.id), nome: o.name, marca: <Azulejo de={o} className="size-7" /> }))])}
       {escolha('fornecedor', 'Fornecedor', [todos('Todos os fornecedores'), ...fornecedores.map((f) => ({ id: String(f.id), nome: f.name, detalhe: f.document }))])}
       {escolha('mes', 'Mês do registro', [todos('Qualquer mês'), ...meses.map((m) => ({ id: m, nome: nomeMes(m) }))])}
       {escolha('comprovante', 'Comprovante', [todos('Com ou sem'), { id: 'sim', nome: 'Com comprovante' }, { id: 'nao', nome: 'Sem comprovante' }])}

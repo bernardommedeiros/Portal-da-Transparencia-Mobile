@@ -15,7 +15,7 @@ function Revestimentos({ grupos, prefixo }: { grupos: Grupo[]; prefixo: string }
     <svg aria-hidden className="absolute size-0">
       <defs>
         {grupos.map((g) => {
-          const { cor, motivo } = identidade(g.id)
+          const { cor, motivo } = identidade(g)
           return (
             <pattern key={g.id ?? 'outros'} id={`${prefixo}-${g.id ?? 'outros'}`} width="30" height="30" patternUnits="userSpaceOnUse">
               <g transform="scale(1.25)">

@@ -5,7 +5,7 @@ import type { Despesa } from '@/types/api.types'
 export const SENHA = 'senha-de-teste'
 const usuario = { id: 1, name: 'Gestora', email: 'gestora@example.com' }
 
-const orgaos = ['Secretaria de Saúde', 'Secretaria de Educação', 'Secretaria de Obras'].map((name, i) => ({ id: i + 1, name }))
+const orgaos = ['Secretaria de Saúde', 'Secretaria de Educação', 'Secretaria de Obras'].map((name, i) => ({ id: i + 1, name, cor: i + 1, motivo: i }))
 const fornecedores = [
   { id: 1, name: 'MedVida Ltda', document: '99.999.001/0001-59' },
   { id: 2, name: 'Vigilância Forte ME', document: '99.999.003/0001-48' },
@@ -55,7 +55,7 @@ export function usarApiFalsa(despesasIniciais: Despesa[]) {
     }
     const salvo = recurso === 'despesas'
       ? novaDespesa(id || 1000, corpo)
-      : { ...corpo, id: id || 1000 }
+      : { motivo: recurso === 'orgaos' ? 7 : undefined, ...lista.find((x) => x.id === id), ...corpo, id: id || 1000 }
     db[recurso] = [salvo, ...lista.filter((x) => x.id !== salvo.id)]
     return responder(config, id ? 200 : 201, salvo)
   }

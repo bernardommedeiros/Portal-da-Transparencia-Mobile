@@ -21,6 +21,7 @@ O Portal da Transparência mostra gastos públicos fictícios para qualquer pess
 | Cadastro e edição de despesa | `feat/cadastro-despesa` | Pronto |
 | Órgãos e fornecedores | `feat/orgaos-fornecedores` | Pronto |
 | Gráficos | `feat/graficos` | Pronto |
+| Cor do órgão no cadastro | `feat/cor-do-orgao` | Pronto no app; a API precisa da branch citada em "O que falta" |
 
 Cada módulo novo do quadro aparece em `src/App.tsx` (rota) e em `NAVEGACAO`, dentro de `src/components/Estrutura.tsx` (menu).
 
@@ -63,7 +64,8 @@ Bernardo pediu commits sem abrir pull request.
 
 ## Decisões que não são óbvias
 
-- **Cor é dado.** Os oito matizes pertencem a órgãos e fornecedores e seguem o `id`, nunca a posição. A interface em si só usa tinta e louça.
+- **Cor é dado.** Os oito matizes pertencem a órgãos e fornecedores, nunca à posição no ranking. A interface em si só usa tinta e louça.
+- **Cor e forma do órgão vêm da API** (`cor` de 1 a 8, `motivo` de 0 a 7). A pessoa escolhe a cor em `CorDoOrgao`, com sugestões de `src/lib/cores.ts`; a API sorteia a forma sem repetir na mesma cor. Fornecedores, e órgãos de uma API antiga, calculam as duas pelo `id`. Passe o objeto inteiro a `identidade`, `vestir` e `<Azulejo de>`, não só o id.
 - **A lista completa de despesas fica no navegador.** `/despesas` devolve tudo, e painel, totais, busca e gráficos saem dessa lista. Se a API ganhar busca e paginação, mudam `src/hooks/dados.ts` e a tela Despesas.
 - **Sessão:** o token fica no `localStorage`. Um 401 com token gravado apaga o token e dispara `EVENTO_SESSAO_EXPIRADA`, que avisa a pessoa. `ExigeLogin` protege as rotas de gestão e devolve a pessoa à página pedida.
 - **Dinheiro é somado em centavos** (`somar`), e `repartir` distribui sempre exatamente 100 azulejos.
@@ -86,4 +88,4 @@ Bernardo pediu commits sem abrir pull request.
 - Testar em um aparelho Android de verdade.
 - Conferir no Android o envio de comprovante pela câmera.
 - Publicar a API. Sem ela, a versão publicada não tem dados. Bernardo disse que não há urgência.
-- Na API, levar para `dev` a correção do limite de login (branch `claude/project-thread-wy3wm0` de lá). Sem ela, quem fez cinco consultas em um minuto não consegue entrar. Depende da aprovação de Bernardo.
+- Na API, levar para `dev` a branch `claude/project-thread-wy3wm0` de lá. Ela grava a cor do órgão (sem ela, a escolha é ignorada) e corrige o limite de login: hoje, quem fez cinco consultas em um minuto não consegue entrar. Depende da aprovação de Bernardo.
