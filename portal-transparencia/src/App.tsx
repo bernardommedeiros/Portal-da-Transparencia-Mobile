@@ -9,6 +9,7 @@ import { ExigeLogin } from '@/components/ExigeLogin'
 import { SessaoProvider } from '@/components/SessaoProvider'
 import { Inicio } from '@/views/Inicio'
 
+const Graficos = lazy(() => import('@/views/Graficos'))
 const Despesas = lazy(() => import('@/views/Despesas'))
 const Despesa = lazy(() => import('@/views/Despesa'))
 const DespesaForm = lazy(() => import('@/views/DespesaForm'))
@@ -32,6 +33,7 @@ export default function App() {
               <Route element={<Estrutura />}>
                 <Route index element={<Inicio />} />
                 <Route path="dashboard" element={<Navigate to="/" replace />} />
+                <Route path="graficos" element={<Graficos />} />
                 <Route path="despesas" element={<Despesas />} />
                 <Route element={<ExigeLogin />}>
                   <Route path="despesas/nova" element={<DespesaForm />} />

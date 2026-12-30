@@ -20,7 +20,7 @@ O Portal da Transparência mostra gastos públicos fictícios para qualquer pess
 | Página da despesa e comprovante | `feat/pagina-despesa` | Pronto |
 | Cadastro e edição de despesa | `feat/cadastro-despesa` | Pronto |
 | Órgãos e fornecedores | `feat/orgaos-fornecedores` | Pronto |
-| Gráficos | `feat/graficos` | A fazer |
+| Gráficos | `feat/graficos` | Pronto |
 
 Cada módulo novo do quadro aparece em `src/App.tsx` (rota) e em `NAVEGACAO`, dentro de `src/components/Estrutura.tsx` (menu).
 
@@ -54,6 +54,7 @@ Bernardo pediu commits sem abrir pull request.
 | `src/views` | Uma tela por rota, carregada sob demanda (menos o início). |
 | `src/components` | Peças do portal. `Estrutura` é cabeçalho, menu e rodapé; `Azulejo` é a identidade visual. |
 | `src/components/ui` | Botões, estados, campos e janelas sobre React Aria Components. Use estes antes de criar outro. |
+| `src/components/graficos` | Os quadros da tela Gráficos, com Nivo. `Base` traz a moldura comum. |
 | `src/lib` | Regras sem interface, com testes ao lado. |
 | `src/hooks/dados.ts` | Leitura e escrita da API com TanStack Query. Toda escrita passa por `useSalvar`. |
 | `src/services` | Axios, token e rotas da API. |
@@ -73,6 +74,7 @@ Bernardo pediu commits sem abrir pull request.
 
 - Ligar o campo de busca direto à URL faz perder letras de quem digita rápido. `CampoBusca` guarda o texto e só grava na URL depois de uma pausa; há teste para isso.
 - Não invalide a consulta `comprovante` depois de excluir uma despesa: ela é buscada de novo e volta 404.
+- O Nivo não aceita `defs` de tipo próprio na pizza. As fatias usam `url(#fatia-…)` com um `<pattern>` nosso.
 - O NumberFlow não funciona no jsdom; o teste do início o substitui.
 - O jsdom não tem `matchMedia` nem `ResizeObserver`; `src/test/setup.ts` cobre os dois.
 - O ESLint impede exportar hook e componente no mesmo arquivo, e reatribuir variáveis durante a renderização.
@@ -80,7 +82,6 @@ Bernardo pediu commits sem abrir pull request.
 
 ## O que falta
 
-- Próximo módulo: **Gráficos**, na branch `feat/graficos`. O código aprovado de todos os módulos está na branch `claude/project-thread-wy3wm0`; traga de lá só os arquivos do módulo.
 - Testar em um aparelho Android de verdade.
 - Conferir no Android o envio de comprovante pela câmera.
 - Publicar a API. Sem ela, a versão publicada não tem dados. Bernardo disse que não há urgência.
