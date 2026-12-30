@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { agrupar, limitar, porMes, repartir, somar, type Grupo } from '@/lib/analise'
+import { agrupar, limitar, porMes, repartir, somar, ultimosMeses, type Grupo } from '@/lib/analise'
 import { novaDespesa } from '@/test/apiFalsa'
 
 const grupo = (id: number, total: number): Grupo => ({ id, nome: `G${id}`, total, quantidade: 1 })
@@ -33,4 +33,10 @@ it('traz doze meses, terminando no atual, mesmo sem despesas', () => {
   expect(meses).toHaveLength(12)
   expect(meses.at(-1)).toMatchObject({ total: 100, quantidade: 1 })
   expect(meses[0].total).toBe(0)
+})
+
+it('conta no mês do gasto, não no do cadastro', () => {
+  const antigo = ultimosMeses(12)[8]
+  const meses = porMes([novaDespesa(1, { data_despesa: `${antigo}-01` })])
+  expect(meses.filter((m) => m.quantidade > 0)).toEqual([{ mes: antigo, total: 100, quantidade: 1 }])
 })

@@ -23,8 +23,8 @@ export function Meses({ meses, filtro }: Props) {
         {foco ? (
           <><strong className="numeros text-tinta">{moeda(foco.total)}</strong> em {nomeMes(foco.mes).toLowerCase()}, com {plural(foco.quantidade, 'despesa', 'despesas')}{foco.mes === atual && ' até agora'}.</>
         ) : maior.total > 0 ? (
-          <>{nomeMes(maior.mes)} foi o mês com mais gastos registrados: <strong className="numeros text-tinta">{moeda(maior.total)}</strong>.</>
-        ) : 'Nenhuma despesa registrada nos últimos doze meses.'}
+          <>{nomeMes(maior.mes)} foi o mês com mais gastos: <strong className="numeros text-tinta">{moeda(maior.total)}</strong>.</>
+        ) : 'Nenhuma despesa nos últimos doze meses.'}
       </p>
       <ol className="mt-4 grid h-56 grid-cols-12 items-stretch gap-[3px] sm:gap-2" onPointerLeave={() => setApontado(undefined)}>
         {meses.map((m) => (

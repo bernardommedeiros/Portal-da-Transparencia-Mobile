@@ -1,4 +1,5 @@
 import { AxiosError, type InternalAxiosRequestConfig } from 'axios'
+import { chaveDia } from '@/lib/formato'
 import { api } from '@/services/api'
 import type { Despesa } from '@/types/api.types'
 
@@ -16,7 +17,7 @@ export function novaDespesa(id: number, dados: Partial<Despesa> = {}): Despesa {
   const fornecedor = fornecedores.find((f) => f.id === (dados.fornecedor_id ?? 1))!
   return {
     id, orgao_id: orgao.id, fornecedor_id: fornecedor.id, descricao: 'Medicamentos', valor: '100.00',
-    created_at: new Date().toISOString(), comprovante_path: null, comprovante_mime: null, orgao, fornecedor, ...dados,
+    data_despesa: chaveDia(new Date()), created_at: new Date().toISOString(), comprovante_path: null, comprovante_mime: null, orgao, fornecedor, ...dados,
   }
 }
 

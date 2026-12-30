@@ -534,7 +534,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"orgao_id\": \"11\",\r\n    \"fornecedor_id\": \"12\",\r\n    \"descricao\": \"Despesa dashboard test\",\r\n    \"valor\": \"15000\"\r\n}",
+              "raw": "{\r\n    \"orgao_id\": \"11\",\r\n    \"fornecedor_id\": \"12\",\r\n    \"descricao\": \"Despesa dashboard test\",\r\n    \"valor\": \"15000\",\r\n    \"data_despesa\": \"2026-03-01\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -567,7 +567,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"orgao_id\": \"4\",\r\n    \"fornecedor_id\": \"2\",\r\n    \"descricao\": \"TESTE ATUALIZADO\",\r\n    \"valor\": \"1.500\"\r\n}",
+              "raw": "{\r\n    \"orgao_id\": \"4\",\r\n    \"fornecedor_id\": \"2\",\r\n    \"descricao\": \"TESTE ATUALIZADO\",\r\n    \"valor\": \"1500\",\r\n    \"data_despesa\": \"2026-03-01\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
