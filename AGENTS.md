@@ -39,6 +39,8 @@ npm run lint && npm test && npm run build
 
 As três últimas verificações também rodam no GitHub Actions a cada push. Os testes usam uma API falsa em memória (`src/test/apiFalsa.ts`); o app em desenvolvimento precisa da API de verdade, e o README dela explica como subir.
 
+Para ver o app sem a API, use `npm run demo`: dados fictícios em memória, qualquer login entra e recarregar desfaz tudo. `npm run build:demo` gera a mesma versão em `dist/`. O código fica em `src/demo` e só é carregado por `main.tsx` nesse modo. **Quando a API ganhar campo ou rota, atualize também `src/demo/api.ts`.**
+
 ## Fluxo de branches
 
 1. Crie `feat/<assunto>` ou `fix/<assunto>` a partir de `homologacao`. Uma branch por implementação.
@@ -60,6 +62,7 @@ Bernardo pediu commits sem abrir pull request.
 | `src/lib` | Regras sem interface, com testes ao lado. |
 | `src/hooks/dados.ts` | Leitura e escrita da API com TanStack Query. Toda escrita passa por `useSalvar`. |
 | `src/services` | Axios, token e rotas da API. |
+| `src/demo` | API em memória e dados do modo de demonstração. |
 | `src/test` | API falsa e `abrir(rota)`, que monta o app inteiro numa rota. |
 | `DESIGN.md` | Regras visuais. Leia antes de mexer em cor, tipografia ou gráfico. |
 

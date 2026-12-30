@@ -1,0 +1,62 @@
+import { screen, within } from '@testing-library/react'
+import { beforeEach, expect, it } from 'vitest'
+import { usarDemonstracao } from '@/demo/api'
+import { comprovanteService, despesasService, fornecedoresService, orgaosService } from '@/services/portal'
+import { abrir } from '@/test/abrir'
+
+beforeEach(() => usarDemonstracao(0))
+
+it('mostra as despesas fictícias e deixa entrar com qualquer senha', async () => {
+  const pessoa = abrir('/entrar')
+  await pessoa.type(await screen.findByLabelText('E-mail'), 'visita@example.com')
+  await pessoa.type(screen.getByLabelText('Senha'), 'qualquer{Enter}')
+  expect(await screen.findByRole('button', { name: 'Sair' })).toBeVisible()
+
+  await pessoa.click(within(screen.getAllByRole('navigation')[0]).getByRole('link', { name: 'Órgãos' }))
+  expect((await screen.findAllByText('Secretaria de Saúde'))[0]).toBeVisible()
+})
+
+it('mantém todas as despesas nos últimos 12 meses, sem datas futuras', async () => {
+  const datas = (await despesasService.listar()).map((d) => Date.parse(d.created_at))
+  expect(datas).toHaveLength(120)
+  expect(Math.max(...datas)).toBeLessThanOrEqual(Date.now())
+  expect(Math.min(...datas)).toBeGreaterThan(Date.now() - 365 * 24 * 60 * 60 * 1000)
+})
+
+it('cria, edita e exclui uma despesa', async () => {
+  const dados = { orgao_id: 1, fornecedor_id: 2, descricao: 'Tinta para escola', valor: '10.50', data_despesa: '2026-03-01' }
+  const { id } = await despesasService.criar(dados)
+  await despesasService.editar(id, { ...dados, orgao_id: 3 })
+  expect((await despesasService.listar())[0]).toMatchObject({ id, valor: '10.50', orgao: { id: 3 }, fornecedor: { id: 2 } })
+
+  await despesasService.excluir(id)
+  expect((await despesasService.listar()).some((d) => d.id === id)).toBe(false)
+})
+
+it('leva o nome e a cor novos do órgão às despesas dele, sem repetir a forma', async () => {
+  await orgaosService.editar(1, { name: 'Saúde', cor: 2 })
+  const orgao = (await orgaosService.listar()).find((o) => o.id === 1)!
+  const vizinho = (await orgaosService.listar()).find((o) => o.id === 2)!
+  expect(orgao).toMatchObject({ name: 'Saúde', cor: 2 })
+  expect(orgao.motivo).not.toBe(vizinho.motivo)
+  expect((await despesasService.listar()).find((d) => d.orgao_id === 1)!.orgao).toEqual(orgao)
+})
+
+it('guarda, troca e apaga o comprovante', async () => {
+  const ler = async () => (await despesasService.listar()).find((d) => d.id === 6)!
+  await comprovanteService.enviar(6, new File(['a'], 'nota.pdf', { type: 'application/pdf' }))
+  const primeiro = await ler()
+  expect(primeiro.comprovante_mime).toBe('application/pdf')
+
+  await comprovanteService.enviar(6, new File(['b'], 'nota.png', { type: 'image/png' }))
+  expect((await ler()).comprovante_path).not.toBe(primeiro.comprovante_path)
+  expect((await comprovanteService.baixar(6)).type).toBe('image/png')
+
+  await comprovanteService.excluir(6)
+  expect((await ler()).comprovante_path).toBeNull()
+  await expect(comprovanteService.baixar(6)).rejects.toMatchObject({ response: { status: 404 } })
+})
+
+it('recusa um registro que não existe', async () => {
+  await expect(fornecedoresService.excluir(999)).rejects.toMatchObject({ response: { status: 404 } })
+})
