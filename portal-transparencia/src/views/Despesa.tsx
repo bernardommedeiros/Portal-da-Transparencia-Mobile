@@ -49,7 +49,7 @@ export default function Despesa() {
   }
 
   return (
-    <article style={vestir(despesa.orgao_id)}>
+    <article style={vestir(despesa.orgao)}>
       <header className="bg-(--cor) text-(--cor-t)">
         <div className="faixa flex items-stretch justify-between gap-8">
           <div className="py-6 lg:py-10">
@@ -59,7 +59,7 @@ export default function Despesa() {
             <h1 className="mt-2 max-w-2xl text-3xl sm:text-4xl">{despesa.descricao}</h1>
             <p className="numeros mt-3 font-display text-[clamp(2.5rem,1.5rem+4.5vw,4.5rem)] leading-none font-bold tracking-[-0.02em]">{moeda(Number(despesa.valor))}</p>
           </div>
-          <Azulejo id={despesa.orgao_id} className="-mr-8 hidden h-auto w-64 self-end md:block" />
+          <Azulejo de={despesa.orgao} className="-mr-8 hidden h-auto w-64 self-end md:block" />
         </div>
       </header>
 

@@ -55,7 +55,7 @@ export default function Graficos() {
           <Escolha
             rotulo="Órgão"
             placeholder="Carregando…"
-            opcoes={[{ id: TODOS, nome: 'Todos os órgãos' }, ...orgaos.map((o) => ({ id: String(o.id), nome: o.name, marca: <Azulejo id={o.id} className="size-7" /> }))]}
+            opcoes={[{ id: TODOS, nome: 'Todos os órgãos' }, ...orgaos.map((o) => ({ id: String(o.id), nome: o.name, marca: <Azulejo de={o} className="size-7" /> }))]}
             valor={orgao ?? TODOS}
             aoMudar={(v) => mudar('orgao', v === TODOS ? null : String(v))}
           />

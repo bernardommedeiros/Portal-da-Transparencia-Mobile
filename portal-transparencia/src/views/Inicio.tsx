@@ -59,7 +59,7 @@ function Abertura({ despesas }: { despesas: Despesa[] }) {
           De cada R$ 100 gastos,{' '}
           <NumberFlow value={partes[foco]} locales="pt-BR" prefix="R$ " className="[--number-flow-mask-height:0.05em]" /> foram para
           <span className="mt-3 flex min-h-[2.4em] items-start gap-3 text-[0.62em] leading-[1.15] lg:min-h-[1.3em]">
-            <Azulejo id={grupos[foco].id} className="mt-[0.05em] size-[1.1em]" />
+            <Azulejo de={grupos[foco]} className="mt-[0.05em] size-[1.1em]" />
             {grupos[foco].nome}
           </span>
         </h1>

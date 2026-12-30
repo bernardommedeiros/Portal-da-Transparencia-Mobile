@@ -1,9 +1,16 @@
-export interface Orgao {
+interface Entidade {
   id: number
   name: string
 }
 
-export interface Fornecedor extends Orgao {
+export interface Orgao extends Entidade {
+  /** De 1 a 8, escolhida no cadastro. Falta em versões antigas da API. */
+  cor?: number
+  /** De 0 a 7, sorteado pela API para não repetir forma na mesma cor. */
+  motivo?: number
+}
+
+export interface Fornecedor extends Entidade {
   document: string
 }
 
@@ -21,7 +28,7 @@ export interface Despesa {
   fornecedor: Fornecedor
 }
 
-export type OrgaoPayload = Pick<Orgao, 'name'>
+export type OrgaoPayload = Pick<Orgao, 'name' | 'cor'>
 export type FornecedorPayload = Pick<Fornecedor, 'name' | 'document'>
 
 export interface DespesaPayload {
