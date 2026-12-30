@@ -63,7 +63,7 @@ Tema claro e escuro, navegação por teclado e respeito a "reduzir movimento". A
 
 ### Pré-requisitos
 - **Node.js** (v22.22 ou superior)
-- **Android Studio** (para emulação Android)
+- **Android Studio Otter (2025.2.1)** ou mais novo (só para rodar no Android)
 
 ### 1. Preparação do Ambiente
 ```bash
@@ -82,54 +82,62 @@ VITE_API_URL=http://localhost:8000/api
 
 ---
 
-## 📱 Emulação no Android Studio
+## 📱 Rodar no Android
 
-Antes de abrir o projeto no Android Studio, é necessário garantir que o seu ambiente de desenvolvimento nativo está configurado corretamente.
+A pasta `portal-transparencia/android` é o projeto nativo e **vem no repositório**: não é preciso rodar `npx cap add android`. O Capacitor só copia para dentro dela o build da web e a lista de plugins, a cada `npx cap sync`. Essas cópias não vão para o git.
 
-### Passo 1: Variáveis de Ambiente do Sistema (ANDROID_HOME)
-Para que o Capacitor consiga compilar o projeto, o seu sistema operacional precisa saber onde o Android SDK está instalado. 
+### Passo 1: Ferramentas
+- **Android Studio Otter (2025.2.1) ou mais novo.** No SDK Manager, instale a **Android SDK Platform 36** e o **Android SDK Platform-Tools**.
+- **Variáveis de ambiente**, usadas pelo Capacitor no terminal:
 
-Configure a variável de ambiente `ANDROID_HOME` apontando para o diretório do SDK:
-* **Windows:** `C:\Users\SEU_USUARIO\AppData\Local\Android\Sdk`
-* **macOS:** `/Users/SEU_USUARIO/Library/Android/sdk`
-* **Linux:** `/home/SEU_USUARIO/Android/Sdk`
+| Sistema | `ANDROID_HOME` | `JAVA_HOME` (Java 21 que vem no Android Studio) |
+| :--- | :--- | :--- |
+| Windows | `C:\Users\SEU_USUARIO\AppData\Local\Android\Sdk` | `C:\Program Files\Android\Android Studio\jbr` |
+| macOS | `/Users/SEU_USUARIO/Library/Android/sdk` | `/Applications/Android Studio.app/Contents/jbr/Contents/Home` |
+| Linux | `/home/SEU_USUARIO/Android/Sdk` | a pasta `jbr` dentro da instalação do Android Studio |
 
-### Passo 2: Arquivo local.properties
-Normalmente, o Android Studio gera este arquivo automaticamente. Porém, é recomendado criá-lo ou verificar sua existência.
+Coloque também `platform-tools`, que fica dentro do SDK, no `PATH`, para usar o comando `adb`. O arquivo `android/local.properties` não precisa ser criado à mão: o Android Studio o gera, e o terminal usa `ANDROID_HOME`.
 
-Na pasta `android/` do seu projeto, verifique se o arquivo `local.properties` existe. Caso não exista, crie-o e adicione o caminho do seu SDK:
+### Passo 2: Aparelho ou emulador
+- **Aparelho:** ative as opções do desenvolvedor e a **Depuração USB**, conecte o cabo e aceite o aviso na tela. É o melhor jeito de testar a câmera.
+- **Emulador:** no Android Studio, abra **Device Manager**, crie um dispositivo com API 34 ou superior e inicie. A câmera dele é simulada.
 
-```properties
-# Exemplo para macOS/Linux:
-sdk.dir=/Users/SEU_USUARIO/Library/Android/sdk
-
-# Exemplo para Windows:
-sdk.dir=C\:\\Users\\SEU_USUARIO\\AppData\\Local\\Android\\Sdk
+Confira se ele aparece como `device`:
+```bash
+adb devices
 ```
 
-### Passo 3: Configuração Nativa no Android Studio
-- Clique em Open (Abrir) e selecione especificamente a pasta /portal-transparencia/android do seu projeto.
-- Aguarde o Android Studio realizar a sincronização inicial do Gradle. Isso pode levar alguns minutos na primeira vez, pois ele fará o download das dependências nativas.
-  
-### Passo 4: Configurando Dispositivo Virtual (AVD)
-- Acesse Tools > Device Manager (Gerenciador de Dispositivos).
-- Clique em Create Device (Criar Dispositivo).
-- Selecione um perfil de hardware (utilizei o Pixel 2 e Pixel 4 para validação).
-- Escolha uma imagem de sistema (System Image) com API 34 ou superior e finalize a criação do emulador.
-- Inicie o emulador.
-
-### Passo 5: Build e Execução
-Com o emulador aberto e as configurações validadas, execute os comandos abaixo no diretório raiz para compilar a aplicação e enviá-la ao Android:
+### Passo 3: API
+Suba a [API](https://github.com/bernardommedeiros/Portal-da-Transparencia-API) no computador, na porta 8000, e deixe o `.env` com `VITE_API_URL=http://localhost:8000/api`. Depois, faça o `localhost` do Android chegar ao computador:
 ```bash
-# Build da aplicação Web
+adb reverse tcp:8000 tcp:8000
+```
+Repita esse comando sempre que reconectar o cabo ou reiniciar o emulador.
+
+O acesso por `http://` só vale para `localhost` e só no build de desenvolvimento. Com a API publicada, use o endereço `https://` dela.
+
+### Passo 4: Compilar e instalar
+Em `portal-transparencia/`:
+```bash
 npm run build
-
-# Sincronização Capacitor
-npx cap sync
-
-# Deploy para o emulador
+npx cap sync android
 npx cap run android
 ```
+O endereço da API entra no app durante o `npm run build`. Se mudar o `.env`, repita os três comandos.
+
+Se já existe uma versão antiga do app no aparelho, como a do APK acima, e a instalação falhar por assinatura diferente, desinstale a antiga antes.
+
+Para abrir o projeto no Android Studio, use `npx cap open android`. Para só gerar o APK, rode `./gradlew assembleDebug` dentro de `android/` (no Windows, `gradlew.bat assembleDebug`); ele sai em `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+### Roteiro de teste no aparelho
+1. **Abertura:** o app abre, o Início mostra os gastos e o menu de baixo não fica sob a barra do sistema.
+2. **Login:** entre com o usuário gestor. A senha aparece no log da API, como explica o README dela.
+3. **Câmera:** abra uma despesa, toque em **Tirar foto**, fotografe e confirme. Deve aparecer "Comprovante anexado." e a foto na página, na posição certa.
+4. **Cancelar:** toque em **Tirar foto** e volte sem fotografar. Nada deve mudar, e nenhum erro deve aparecer.
+5. **Arquivo:** em **Escolher arquivo**, envie um JPG ou PNG e depois um PDF. O envio deve funcionar, mas é provável que o PDF não apareça dentro do app (veja "O que falta" no [AGENTS.md](AGENTS.md)).
+6. **Sem conexão:** rode `adb reverse --remove-all` e tente enviar outra foto. Deve aparecer o aviso de falha de conexão. Rode de novo o comando do Passo 3 ao terminar.
+
+O app não pede permissão de câmera, e isso é o esperado: a foto é tirada pelo aplicativo de câmera do aparelho.
 
 ---
 

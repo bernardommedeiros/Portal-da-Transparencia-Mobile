@@ -90,10 +90,12 @@ Bernardo pediu commits sem abrir pull request.
 - O NumberFlow não funciona no jsdom; o teste do início o substitui.
 - O jsdom não tem `matchMedia` nem `ResizeObserver`; `src/test/setup.ts` cobre os dois.
 - O ESLint impede exportar hook e componente no mesmo arquivo, e reatribuir variáveis durante a renderização.
+- **Android:** a pasta `android/` é código-fonte e vai para o git; os arquivos que `npx cap sync` copia para ela, não. A API local usa `http://localhost` com `adb reverse`, liberado só no build de desenvolvimento em `android/app/src/debug`. Não declare a permissão `CAMERA` no manifesto: a foto é tirada pelo app de câmera do aparelho, e declarar passa a exigir a permissão.
 - O arquivo `.env` não vai para o git. Nunca grave chaves no repositório, que é público.
 
 ## O que falta
 
-- Testar em um aparelho Android de verdade.
-- Conferir no Android o envio de comprovante pela câmera.
+- Testar em um aparelho Android de verdade, com o roteiro do README. O APK de desenvolvimento já compila a partir de um clone limpo.
+- Conferir no aparelho o envio de comprovante pela câmera. Os testes cobrem o envio, a desistência e a falha, com a câmera simulada.
+- Conferir no aparelho três pontos que, pela leitura do código, devem falhar: o PDF não aparece dentro do app (o WebView do Android não exibe PDF), "Abrir em outra aba" troca a tela do app pelo arquivo, e o botão voltar do sistema fecha o app em vez de voltar de tela (falta o `@capacitor/app`).
 - Publicar a API. Sem ela, a versão publicada não tem dados. Bernardo disse que não há urgência.
