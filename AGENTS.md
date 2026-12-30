@@ -22,6 +22,7 @@ O Portal da Transparência mostra gastos públicos fictícios para qualquer pess
 | Órgãos e fornecedores | `feat/orgaos-fornecedores` | Pronto |
 | Gráficos | `feat/graficos` | Pronto |
 | Cor do órgão no cadastro | `feat/cor-do-orgao` | Pronto; a API grava a cor na `dev` dela |
+| Barra de navegação do celular | `feat/barra-celular` | Pronto |
 
 Cada módulo novo do quadro aparece em `src/App.tsx` (rota) e em `NAVEGACAO`, dentro de `src/components/Estrutura.tsx` (menu).
 
@@ -78,6 +79,7 @@ Bernardo pediu commits sem abrir pull request.
 - Não invalide a consulta `comprovante` depois de excluir uma despesa: ela é buscada de novo e volta 404.
 - O Nivo não aceita `defs` de tipo próprio na pizza. As fatias usam `url(#fatia-…)` com um `<pattern>` nosso.
 - `NumberField` só entrega o valor quando a pessoa sai do campo. Se isso muda a altura da página, o botão de enviar anda no meio do clique e o clique se perde. Por isso `CampoMoeda` tem `guardarLinhaDoErro`. O jsdom não mede layout, então confira esse caso no navegador.
+- O `layoutId` do Motion soma a rolagem da página ao movimento: na barra do celular, o marcador entrava voando ao trocar de tela. Por isso `useMarcador`, em `Estrutura.tsx`, mede a posição na própria barra.
 - O NumberFlow não funciona no jsdom; o teste do início o substitui.
 - O jsdom não tem `matchMedia` nem `ResizeObserver`; `src/test/setup.ts` cobre os dois.
 - O ESLint impede exportar hook e componente no mesmo arquivo, e reatribuir variáveis durante a renderização.
