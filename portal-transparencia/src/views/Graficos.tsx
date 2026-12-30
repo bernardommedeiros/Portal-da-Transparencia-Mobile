@@ -41,7 +41,7 @@ export default function Graficos() {
 
   const recorte = useMemo(() => {
     const [inicio] = ultimosMeses(quantosMeses)
-    return (despesas ?? []).filter((d) => chaveMes(d.created_at) >= inicio && (!orgao || String(d.orgao_id) === orgao))
+    return (despesas ?? []).filter((d) => chaveMes(d.data_despesa) >= inicio && (!orgao || String(d.orgao_id) === orgao))
   }, [despesas, quantosMeses, orgao])
 
   if (error && !despesas) return <Falha erro={error} tentar={refetch} />
@@ -121,7 +121,7 @@ function Quadros({ despesas, quantosMeses, orgao }: { despesas: Despesa[]; quant
           <Pizza key={tipo} grupos={fatias} tipo={tipo} />
         </Quadro>
 
-        <Quadro id="g-acumulado" titulo="Gasto acumulado" achado={<>Metade do valor do período já tinha sido registrada até <strong>{nomeMes(metade.mes).toLowerCase()}</strong>.</>}>
+        <Quadro id="g-acumulado" titulo="Gasto acumulado" achado={<>Metade do valor do período já tinha sido gasta até <strong>{nomeMes(metade.mes).toLowerCase()}</strong>.</>}>
           <Acumulado meses={meses} />
         </Quadro>
 
@@ -137,7 +137,7 @@ function Quadros({ despesas, quantosMeses, orgao }: { despesas: Despesa[]; quant
           </Quadro>
         )}
 
-        <Quadro id="g-calor" titulo={orgao ? 'Quem recebeu em cada mês' : 'Quem gastou em cada mês'} className="lg:col-span-2" achado="Quanto mais forte a cor, maior o valor registrado no mês.">
+        <Quadro id="g-calor" titulo={orgao ? 'Quem recebeu em cada mês' : 'Quem gastou em cada mês'} className="lg:col-span-2" achado="Quanto mais forte a cor, maior o valor gasto no mês.">
           <Calor despesas={despesas} tipo={orgao ? 'fornecedor' : 'orgao'} quantosMeses={quantosMeses} filtro={orgao ? `orgao=${orgao}` : undefined} />
         </Quadro>
 

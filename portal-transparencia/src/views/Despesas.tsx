@@ -15,7 +15,7 @@ import { useDespesas, useFornecedores, useOrgaos } from '@/hooks/dados'
 import { useSessao } from '@/hooks/useSessao'
 import { useTitulo } from '@/hooks/useTitulo'
 import { somar } from '@/lib/analise'
-import { filtrarDespesas, ordenarDespesas, ORDENS, type Ordem } from '@/lib/filtros'
+import { filtrarDespesas, filtrosValidos, ordenarDespesas, ORDENS, type Ordem } from '@/lib/filtros'
 import { chaveMes, moeda, nomeMes, plural } from '@/lib/formato'
 
 const POR_PAGINA = 20
@@ -27,7 +27,8 @@ export default function Despesas() {
   const { data: despesas, error, refetch } = useDespesas()
   const { data: orgaos = [] } = useOrgaos()
   const { data: fornecedores = [] } = useFornecedores()
-  const [params, setParams] = useSearchParams()
+  const [endereco, setParams] = useSearchParams()
+  const params = useMemo(() => filtrosValidos(endereco), [endereco])
   const [filtrosAbertos, setFiltrosAbertos] = useState(false)
 
   /** Os filtros vivem na URL: dá para voltar, recarregar e mandar o link para alguém. */
@@ -56,7 +57,7 @@ export default function Despesas() {
   const pagina = Math.min(paginas, Math.max(1, Number(params.get('pagina')) || 1))
   const visiveis = lista.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA)
 
-  const meses = [...new Set((despesas ?? []).map((d) => chaveMes(d.created_at)))].sort().reverse()
+  const meses = [...new Set((despesas ?? []).map((d) => chaveMes(d.data_despesa)))].sort().reverse()
   const nomeDe = (itens: { id: number; name: string }[], id: string | null) => itens.find((x) => String(x.id) === id)?.name
   const valor = (k: string) => (params.get(k) ? Number(params.get(k)) : null)
 
@@ -83,7 +84,7 @@ export default function Despesas() {
     <>
       {escolha('orgao', 'Órgão', [todos('Todos os órgãos'), ...orgaos.map((o) => ({ id: String(o.id), nome: o.name, marca: <Azulejo de={o} className="size-7" /> }))])}
       {escolha('fornecedor', 'Fornecedor', [todos('Todos os fornecedores'), ...fornecedores.map((f) => ({ id: String(f.id), nome: f.name, detalhe: f.document }))])}
-      {escolha('mes', 'Mês do registro', [todos('Qualquer mês'), ...meses.map((m) => ({ id: m, nome: nomeMes(m) }))])}
+      {escolha('mes', 'Mês da despesa', [todos('Qualquer mês'), ...meses.map((m) => ({ id: m, nome: nomeMes(m) }))])}
       {escolha('comprovante', 'Comprovante', [todos('Com ou sem'), { id: 'sim', nome: 'Com comprovante' }, { id: 'nao', nome: 'Sem comprovante' }])}
       <div className="grid grid-cols-2 gap-3">
         <CampoMoeda rotulo="Valor mínimo" valor={valor('min')} aoMudar={(v) => mudar({ min: v ? String(v) : null })} placeholder="R$ 0" />

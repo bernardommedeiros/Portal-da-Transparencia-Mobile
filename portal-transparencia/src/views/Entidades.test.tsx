@@ -1,5 +1,7 @@
 import { screen } from '@testing-library/react'
+import type { AxiosAdapter } from 'axios'
 import { beforeEach, expect, it } from 'vitest'
+import { api } from '@/services/api'
 import { abrir } from '@/test/abrir'
 import { novaDespesa, usarApiFalsa } from '@/test/apiFalsa'
 
@@ -49,4 +51,17 @@ it('sugere a cor pelo nome do órgão até a pessoa escolher outra', async () =>
   await pessoa.click(await screen.findByRole('button', { name: 'Editar' }))
   expect(await screen.findByRole('radio', { name: 'Ipê' })).toBeChecked()
   expect(screen.getByText(/A forma continua a mesma/)).toBeVisible()
+})
+
+it('volta para a lista depois de excluir, mesmo com as despesas chegando por último', async () => {
+  const pessoa = abrir('/orgaos/3', { logado: true })
+  await pessoa.click(await screen.findByRole('button', { name: 'Excluir' }))
+  const responder = api.defaults.adapter as AxiosAdapter
+  api.defaults.adapter = async (config) => {
+    if (config.method === 'get' && config.url === '/despesas') await new Promise((r) => setTimeout(r, 300))
+    return responder(config)
+  }
+  await pessoa.click(screen.getByRole('button', { name: 'Excluir órgão' }))
+  expect(await screen.findByRole('heading', { level: 1, name: 'Órgãos' })).toBeVisible()
+  expect(screen.queryByText('Secretaria de Obras')).toBeNull()
 })

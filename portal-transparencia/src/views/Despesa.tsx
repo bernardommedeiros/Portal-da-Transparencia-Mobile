@@ -9,10 +9,11 @@ import { Botao } from '@/components/ui/Botao'
 import { CarregandoLista, Falha } from '@/components/ui/Estados'
 import { botao } from '@/components/ui/estilos'
 import { Confirmar } from '@/components/ui/Janela'
-import { useDespesas, useSalvar } from '@/hooks/dados'
+import { useDespesas, useExcluir } from '@/hooks/dados'
 import { useSessao } from '@/hooks/useSessao'
 import { useTitulo } from '@/hooks/useTitulo'
 import { somar } from '@/lib/analise'
+import { compartilhar, desistiu } from '@/lib/aparelho'
 import { vestir } from '@/lib/azulejo'
 import { dataLonga, moeda, porcento } from '@/lib/formato'
 import { despesasService } from '@/services/portal'
@@ -25,26 +26,25 @@ export default function Despesa() {
   const { data: despesas, error, refetch } = useDespesas()
   const despesa = despesas?.find((d) => d.id === id)
   const [excluindo, setExcluindo] = useState(false)
-  const excluir = useSalvar(despesasService.excluir, 'Despesa excluída.')
+  const [saindo, setSaindo] = useState(false)
+  const excluir = useExcluir('despesas', despesasService.excluir, 'Despesa excluída.', () => {
+    setSaindo(true)
+    navegar('/despesas', { replace: true })
+  })
   useTitulo(despesa?.descricao)
 
   if (error && !despesas) return <Falha erro={error} tentar={refetch} />
-  if (!despesas) return <div className="faixa py-10"><CarregandoLista linhas={4} /></div>
+  if (!despesas || (saindo && !despesa)) return <div className="faixa py-10"><CarregandoLista linhas={4} /></div>
   if (!despesa) return <NaoEncontrada />
 
   const doOrgao = despesas.filter((d) => d.orgao_id === despesa.orgao_id)
   const parecidas = despesas.filter((d) => d.descricao === despesa.descricao)
 
-  const compartilhar = async () => {
-    const dados = { title: despesa.descricao, url: window.location.href }
+  const enviarLink = async () => {
     try {
-      if (navigator.share) await navigator.share(dados)
-      else {
-        await navigator.clipboard.writeText(dados.url)
-        toast.success('Link copiado.')
-      }
+      if (!await compartilhar(despesa.descricao)) toast.success('Link copiado.')
     } catch (e) {
-      if (!(e instanceof DOMException && e.name === 'AbortError')) toast.error('Não foi possível compartilhar. Copie o endereço do navegador.')
+      if (!desistiu(e)) toast.error('Não foi possível compartilhar esta despesa.')
     }
   }
 
@@ -76,14 +76,17 @@ export default function Despesa() {
               <Link to={`/fornecedores/${despesa.fornecedor_id}`} className="text-lg font-semibold underline decoration-rejunte-forte underline-offset-4 hover:decoration-2">{despesa.fornecedor.name}</Link>
               <p className="numeros mt-1 text-tinta-media">{despesa.fornecedor.document}</p>
             </dd>
-            <dt>Registrada em</dt>
-            <dd className="-mt-4 text-lg sm:mt-0"><time dateTime={despesa.created_at}>{dataLonga(despesa.created_at)}</time></dd>
+            <dt>Data da despesa</dt>
+            <dd className="-mt-4 text-lg sm:mt-0"><time dateTime={despesa.data_despesa}>{dataLonga(despesa.data_despesa)}</time></dd>
             <dt>Registro</dt>
-            <dd className="numeros -mt-4 text-lg sm:mt-0">nº {despesa.id}</dd>
+            <dd className="-mt-4 sm:mt-0">
+              <p className="numeros text-lg">nº {despesa.id}</p>
+              <p className="mt-1 text-tinta-media">Incluída no portal em <time dateTime={despesa.created_at}>{dataLonga(despesa.created_at)}</time>.</p>
+            </dd>
           </dl>
 
           <div className="flex flex-wrap gap-3">
-            <Botao variante="contorno" onPress={compartilhar}><ShareNetworkIcon aria-hidden className="size-5" />Compartilhar</Botao>
+            <Botao variante="contorno" onPress={enviarLink}><ShareNetworkIcon aria-hidden className="size-5" />Compartilhar</Botao>
             {usuario && (
               <>
                 <Link to={`/despesas/${id}/editar`} className={botao('contorno')}><PencilSimpleIcon aria-hidden className="size-5" />Editar</Link>
@@ -113,7 +116,7 @@ export default function Despesa() {
         texto={`“${despesa.descricao}”, de ${moeda(Number(despesa.valor))}, e o comprovante anexado serão apagados. Não dá para desfazer.`}
         acao="Excluir despesa"
         pendente={excluir.isPending}
-        aoConfirmar={() => excluir.mutate(id, { onSuccess: () => navegar('/despesas', { replace: true }), onSettled: () => setExcluindo(false) })}
+        aoConfirmar={() => excluir.mutate(id, { onError: () => setExcluindo(false) })}
       />
     </article>
   )

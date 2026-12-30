@@ -130,7 +130,7 @@ function Detalhes({ despesas }: { despesas: Despesa[] }) {
         <h2 id="t-fiscalizar" className="text-3xl">Como conferir um gasto</h2>
         <div className="space-y-4 text-lg">
           <p>
-            Cada despesa mostra <strong>quem gastou</strong> (o órgão), <strong>quem recebeu</strong> (o fornecedor), o valor e a data em que foi registrada. Quando há comprovante, a nota ou o recibo abre na mesma página.
+            Cada despesa mostra <strong>quem gastou</strong> (o órgão), <strong>quem recebeu</strong> (o fornecedor), o valor e a data em que o gasto aconteceu. Quando há comprovante, a nota ou o recibo abre na mesma página.
           </p>
           <p>
             Hoje, {comComprovante === 0 ? 'nenhuma' : comComprovante.toLocaleString('pt-BR')} das {plural(despesas.length, 'despesa', 'despesas')} tem comprovante anexado.{' '}

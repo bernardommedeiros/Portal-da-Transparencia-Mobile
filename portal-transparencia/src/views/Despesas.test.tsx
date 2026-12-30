@@ -39,3 +39,9 @@ it('só oferece o cadastro para quem entrou', async () => {
   await screen.findByText('Página 1 de 2')
   expect(screen.queryByRole('link', { name: 'Registrar despesa' })).toBeNull()
 })
+
+it('abre a lista mesmo com um mês inválido no endereço', async () => {
+  abrir('/despesas?mes=abc')
+  expect(await screen.findByRole('heading', { level: 1, name: 'Despesas' })).toBeVisible()
+  expect(await screen.findByText(/despesas?, somando|^\d+ despesas?$/)).toBeVisible()
+})

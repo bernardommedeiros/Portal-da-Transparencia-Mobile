@@ -23,6 +23,7 @@ O Portal da Transparência mostra gastos públicos fictícios para qualquer pess
 | Gráficos | `feat/graficos` | Pronto |
 | Cor do órgão no cadastro | `feat/cor-do-orgao` | Pronto; a API grava a cor na `dev` dela |
 | Barra de navegação do celular (Mosaico) | `feat/barra-mosaico` | Pronto |
+| Data da despesa | `claude/project-thread-169llq` | Pronto; precisa da API com `data_despesa` |
 
 Cada módulo novo do quadro aparece em `src/App.tsx` (rota) e em `NAVEGACAO`, dentro de `src/components/Estrutura.tsx` (menu).
 
@@ -71,7 +72,12 @@ Bernardo pediu commits sem abrir pull request.
 - **Cor é dado.** Os oito matizes pertencem a órgãos e fornecedores, nunca à posição no ranking. A interface em si só usa tinta e louça.
 - **Cor e forma do órgão vêm da API** (`cor` de 1 a 8, `motivo` de 0 a 7). A pessoa escolhe a cor em `CorDoOrgao`, com sugestões de `src/lib/cores.ts`; a API sorteia a forma sem repetir na mesma cor. Fornecedores, e órgãos de uma API antiga, calculam as duas pelo `id`. Passe o objeto inteiro a `identidade`, `vestir` e `<Azulejo de>`, não só o id.
 - **A lista completa de despesas fica no navegador.** `/despesas` devolve tudo, e painel, totais, busca e gráficos saem dessa lista. Se a API ganhar busca e paginação, mudam `src/hooks/dados.ts` e a tela Despesas.
+- **Meses e gráficos usam `data_despesa`**, o dia em que o gasto aconteceu. `created_at` é só o momento do cadastro e aparece apenas na página da despesa. As despesas anteriores ao campo receberam da API o dia do cadastro. No formulário a data começa vazia, para um gasto antigo não ir parar no mês atual por descuido.
 - **Sessão:** o token fica no `localStorage`. Um 401 com token gravado apaga o token e dispara `EVENTO_SESSAO_EXPIRADA`, que avisa a pessoa. `ExigeLogin` protege as rotas de gestão e devolve a pessoa à página pedida.
+- **Rascunho:** se a sessão vence com o formulário de despesa aberto, `useGuardarRascunho` guarda os campos na memória e `useRascunho` os devolve depois do login.
+- **Excluir** usa `useExcluir`, não `useSalvar`: a página do registro some quando ele sai da lista, então a navegação acontece antes.
+- **Erro inesperado** cai em `LimiteDeErro`, em volta das telas (o menu continua) e do app inteiro. Filtros inválidos na URL são descartados por `filtrosValidos`.
+- **App instalado:** o que muda em relação ao navegador fica em `src/lib/aparelho.ts` (abrir arquivo, compartilhar) e em `useBotaoVoltar`. Os links compartilhados usam `VITE_SITE_URL`, porque no app o endereço é `https://localhost`.
 - **Dinheiro é somado em centavos** (`somar`), e `repartir` distribui sempre exatamente 100 azulejos.
 - **Filtros e ordenação vivem na URL**, para poder voltar, recarregar e compartilhar.
 - **CNPJ alfanumérico** é aceito e validado em `src/lib/documento.ts`, com a mesma regra da API.
@@ -79,6 +85,7 @@ Bernardo pediu commits sem abrir pull request.
 
 ## Armadilhas já encontradas
 
+- `new Date('2026-03-01')` é meia-noite em UTC: no Brasil, cai em 28 de fevereiro e no mês errado. Datas sem hora passam por `data`, `dataLonga`, `chaveDia` ou `chaveMes`, em `src/lib/formato.ts`.
 - Ligar o campo de busca direto à URL faz perder letras de quem digita rápido. `CampoBusca` guarda o texto e só grava na URL depois de uma pausa; há teste para isso.
 - Não invalide a consulta `comprovante` depois de excluir uma despesa: ela é buscada de novo e volta 404.
 - O Nivo não aceita `defs` de tipo próprio na pizza. As fatias usam `url(#fatia-…)` com um `<pattern>` nosso.
@@ -87,10 +94,12 @@ Bernardo pediu commits sem abrir pull request.
 - O NumberFlow não funciona no jsdom; o teste do início o substitui.
 - O jsdom não tem `matchMedia` nem `ResizeObserver`; `src/test/setup.ts` cobre os dois.
 - O ESLint impede exportar hook e componente no mesmo arquivo, e reatribuir variáveis durante a renderização.
+- **Android:** a pasta `android/` é código-fonte e vai para o git; os arquivos que `npx cap sync` copia para ela, não. A API local usa `http://localhost` com `adb reverse`, liberado só no build de desenvolvimento em `android/app/src/debug`. Não declare a permissão `CAMERA` no manifesto: a foto é tirada pelo app de câmera do aparelho, e declarar passa a exigir a permissão.
 - O arquivo `.env` não vai para o git. Nunca grave chaves no repositório, que é público.
 
 ## O que falta
 
-- Testar em um aparelho Android de verdade.
-- Conferir no Android o envio de comprovante pela câmera.
+- Testar em um aparelho Android de verdade, com o roteiro do README. O APK de desenvolvimento já compila a partir de um clone limpo.
+- Conferir no aparelho o envio de comprovante pela câmera. Os testes cobrem o envio, a desistência e a falha, com a câmera simulada.
+- Conferir no aparelho o que só foi testado com os plugins simulados: abrir PDF e imagem no leitor do aparelho, compartilhar, e o botão voltar (fecha janela, volta de tela, minimiza).
 - Publicar a API. Sem ela, a versão publicada não tem dados. Bernardo disse que não há urgência.

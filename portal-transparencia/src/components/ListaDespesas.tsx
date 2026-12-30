@@ -24,7 +24,7 @@ export function ListaDespesas({ despesas, sem }: { despesas: Despesa[]; sem?: Ti
               <span className="numeros block font-semibold">{moeda(Number(d.valor))}</span>
               <span className="flex items-center justify-end gap-1 text-sm text-tinta-media">
                 {d.comprovante_path && <PaperclipIcon role="img" aria-label="Com comprovante" className="size-4" />}
-                <time dateTime={d.created_at}>{data(d.created_at)}</time>
+                <time dateTime={d.data_despesa}>{data(d.data_despesa)}</time>
               </span>
             </span>
           </Link>

@@ -21,6 +21,9 @@ export interface Despesa {
   descricao: string
   /** Decimal em texto, como o PostgreSQL devolve: "6538.18". */
   valor: string
+  /** Dia em que o gasto aconteceu, sem hora: "2026-03-01". É a data de listas, meses e gráficos. */
+  data_despesa: string
+  /** Momento em que a despesa entrou no portal. Só aparece na página dela. */
   created_at: string
   comprovante_path: string | null
   comprovante_mime: string | null
@@ -36,6 +39,7 @@ export interface DespesaPayload {
   fornecedor_id: number
   descricao: string
   valor: string
+  data_despesa: string
 }
 
 export interface Usuario {

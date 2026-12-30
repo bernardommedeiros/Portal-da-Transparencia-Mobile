@@ -11,7 +11,7 @@ import { Botao } from '@/components/ui/Botao'
 import { Aviso, CarregandoLista, Falha } from '@/components/ui/Estados'
 import { elo } from '@/components/ui/estilos'
 import { Confirmar } from '@/components/ui/Janela'
-import { useDespesas, useFornecedores, useOrgaos, useSalvar } from '@/hooks/dados'
+import { useDespesas, useExcluir, useFornecedores, useOrgaos } from '@/hooks/dados'
 import { useSessao } from '@/hooks/useSessao'
 import { useTitulo } from '@/hooks/useTitulo'
 import { agrupar, limitar, porMes, somar } from '@/lib/analise'
@@ -31,11 +31,12 @@ export default function Entidade({ tipo }: { tipo: TipoEntidade }) {
   const cadastro = tipo === 'orgao' ? orgaos : fornecedores
   const despesas = useDespesas()
   const atual = cadastro.data?.find((e) => e.id === id)
+  const [saindo, setSaindo] = useState(false)
   useTitulo(atual?.name)
 
   const falhou = [cadastro, despesas].find((q) => q.error && !q.data)
   if (falhou) return <Falha erro={falhou.error} tentar={() => { void cadastro.refetch(); void despesas.refetch() }} />
-  if (!cadastro.data || !despesas.data) return <div className="faixa py-10"><CarregandoLista linhas={5} /></div>
+  if (!cadastro.data || !despesas.data || (saindo && !atual)) return <div className="faixa py-10"><CarregandoLista linhas={5} /></div>
   if (!atual) return <NaoEncontrada />
 
   const minhas = despesas.data.filter((d) => d[tipo].id === id)
@@ -65,7 +66,7 @@ export default function Entidade({ tipo }: { tipo: TipoEntidade }) {
         </div>
       </header>
 
-      <Gestao tipo={tipo} atual={atual} vinculos={minhas.length} />
+      <Gestao tipo={tipo} atual={atual} vinculos={minhas.length} aoSair={() => setSaindo(true)} />
       {minhas.length === 0
         ? <div className="faixa"><Aviso titulo="Nada por aqui ainda">As despesas ligadas a este {ENTIDADES[tipo].um} vão aparecer nesta página.</Aviso></div>
         : <Analise key={id} tipo={tipo} id={id} despesas={minhas} />}
@@ -73,14 +74,16 @@ export default function Entidade({ tipo }: { tipo: TipoEntidade }) {
   )
 }
 
-function Gestao({ tipo, atual, vinculos }: { tipo: TipoEntidade; atual: Orgao | Fornecedor; vinculos: number }) {
+function Gestao({ tipo, atual, vinculos, aoSair }: { tipo: TipoEntidade; atual: Orgao | Fornecedor; vinculos: number; aoSair: () => void }) {
   const { usuario } = useSessao()
   const navegar = useNavigate()
   const [aberta, setAberta] = useState<'editar' | 'excluir'>()
   const { um, rota } = ENTIDADES[tipo]
-  const excluir = useSalvar(
+  const excluir = useExcluir(
+    tipo === 'orgao' ? 'orgaos' : 'fornecedores',
     tipo === 'orgao' ? orgaosService.excluir : fornecedoresService.excluir,
     `${tipo === 'orgao' ? 'Órgão' : 'Fornecedor'} excluído.`,
+    () => { aoSair(); navegar(rota, { replace: true }) },
   )
   if (!usuario) return null
 
@@ -100,7 +103,7 @@ function Gestao({ tipo, atual, vinculos }: { tipo: TipoEntidade; atual: Orgao | 
         texto={`“${atual.name}” será apagado. Não dá para desfazer.`}
         acao={`Excluir ${um}`}
         pendente={excluir.isPending}
-        aoConfirmar={() => excluir.mutate(atual.id, { onSuccess: () => navegar(rota, { replace: true }), onSettled: () => setAberta(undefined) })}
+        aoConfirmar={() => excluir.mutate(atual.id, { onError: () => setAberta(undefined) })}
       />
     </div>
   )
