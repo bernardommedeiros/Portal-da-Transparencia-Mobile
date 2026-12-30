@@ -1,10 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Veja para onde vai o dinheiro público: gastos por órgão, por fornecedor e mês a mês, com comprovantes." />
     <title>Portal da Transparência</title>
+    <script>
+      // Antes da primeira pintura, para a tela não piscar no tema errado.
+      try {
+        var tema = localStorage.getItem('tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro')
+        document.documentElement.classList.toggle('dark', tema === 'escuro')
+      } catch { /* armazenamento bloqueado: fica o tema claro */ }
+    </script>
   </head>
   <body>
     <div id="root"></div>

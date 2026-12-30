@@ -1,0 +1,79 @@
+# Guia para continuar o projeto
+
+Leia este arquivo antes de mexer em qualquer coisa. Ele resume o que existe, por que foi feito assim e o que falta. **Atualize-o no mesmo commit em que mudar algo que ele descreve.**
+
+## Resumo
+
+O Portal da Transparência mostra gastos públicos fictícios para qualquer pessoa, em português. A consulta é aberta; cadastrar, editar e excluir exige login. É um projeto de portfólio de Bernardo Medeiros, que nasceu de um desafio técnico e teve a interface refeita do zero.
+
+- **Este repositório:** o app, em `portal-transparencia/`. React 19, TypeScript, Vite 8, Tailwind 4 e Capacitor 8 (Android).
+- **API:** [Portal-da-Transparencia-API](https://github.com/bernardommedeiros/Portal-da-Transparencia-API), em Laravel.
+
+## O que já está nesta branch
+
+| Módulo | Branch | Situação |
+| :--- | :--- | :--- |
+| Base visual e navegação | `feat/base-visual` | Pronto |
+| Acesso (login e sessão) | `feat/acesso` | A fazer |
+| Início | `feat/inicio` | A fazer |
+| Lista de despesas | `feat/lista-despesas` | A fazer |
+| Página da despesa e comprovante | `feat/pagina-despesa` | A fazer |
+| Cadastro e edição de despesa | `feat/cadastro-despesa` | A fazer |
+| Órgãos e fornecedores | `feat/orgaos-fornecedores` | A fazer |
+| Gráficos | `feat/graficos` | A fazer |
+
+Cada módulo novo do quadro aparece em `src/App.tsx` (rota) e em `NAVEGACAO`, dentro de `src/components/Estrutura.tsx` (menu).
+
+## Como rodar e verificar
+
+Precisa de Node 22.22 ou mais novo. Em `portal-transparencia/`:
+
+```bash
+npm ci
+cp .env.example .env   # VITE_API_URL aponta para a API
+npm run dev            # http://localhost:5173
+npm run lint && npm test && npm run build
+```
+
+As três últimas verificações também rodam no GitHub Actions a cada push. Os testes usam uma API falsa em memória (`src/test/apiFalsa.ts`); o app em desenvolvimento precisa da API de verdade, e o README dela explica como subir.
+
+## Fluxo de branches
+
+1. Crie `feat/<assunto>` ou `fix/<assunto>` a partir de `homologacao`. Uma branch por implementação.
+2. Verifique (lint, testes e build), atualize este guia e faça o commit em português, com prefixo `feat:`, `fix:`, `test:`, `docs:` ou `ci:`.
+3. Junte em `homologacao` com `git merge --no-ff`.
+4. Quando `homologacao` estiver testada por inteiro, junte em `dev`.
+5. **Não leve nada para a `main`** sem pedido de Bernardo. Ela guarda a versão original do desafio.
+
+Bernardo pediu commits sem abrir pull request.
+
+## Mapa do código
+
+| Caminho | Papel |
+| :--- | :--- |
+| `src/views` | Uma tela por rota, carregada sob demanda (menos o início). |
+| `src/components` | Peças do portal. `Estrutura` é cabeçalho, menu e rodapé; `Azulejo` é a identidade visual. |
+| `src/components/ui` | Botões, estados, campos e janelas sobre React Aria Components. Use estes antes de criar outro. |
+| `src/lib` | Regras sem interface, com testes ao lado. |
+| `src/hooks/dados.ts` | Leitura e escrita da API com TanStack Query. Toda escrita passa por `useSalvar`. |
+| `src/services` | Axios, token e rotas da API. |
+| `src/test` | API falsa e `abrir(rota)`, que monta o app inteiro numa rota. |
+| `DESIGN.md` | Regras visuais. Leia antes de mexer em cor, tipografia ou gráfico. |
+
+## Decisões que não são óbvias
+
+- **Cor é dado.** Os oito matizes pertencem a órgãos e fornecedores e seguem o `id`, nunca a posição. A interface em si só usa tinta e louça.
+- **A lista completa de despesas fica no navegador.** `/despesas` devolve tudo, e painel, totais, busca e gráficos saem dessa lista. Se a API ganhar busca e paginação, mudam `src/hooks/dados.ts` e a tela Despesas.
+
+## Armadilhas já encontradas
+
+- O jsdom não tem `matchMedia` nem `ResizeObserver`; `src/test/setup.ts` cobre os dois.
+- O ESLint impede exportar hook e componente no mesmo arquivo, e reatribuir variáveis durante a renderização.
+- O arquivo `.env` não vai para o git. Nunca grave chaves no repositório, que é público.
+
+## O que falta
+
+- Próximo módulo: **Acesso (login e sessão)**, na branch `feat/acesso`. O código aprovado de todos os módulos está na branch `claude/project-thread-wy3wm0`; traga de lá só os arquivos do módulo.
+- Testar em um aparelho Android de verdade.
+- Publicar a API. Sem ela, a versão publicada não tem dados. Bernardo disse que não há urgência.
+- Na API, levar para `dev` a correção do limite de login (branch `claude/project-thread-wy3wm0` de lá). Sem ela, quem fez cinco consultas em um minuto não consegue entrar. Depende da aprovação de Bernardo.
