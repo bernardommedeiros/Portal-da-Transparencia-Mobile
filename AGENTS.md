@@ -74,6 +74,10 @@ Bernardo pediu commits sem abrir pull request.
 - **A lista completa de despesas fica no navegador.** `/despesas` devolve tudo, e painel, totais, busca e gráficos saem dessa lista. Se a API ganhar busca e paginação, mudam `src/hooks/dados.ts` e a tela Despesas.
 - **Meses e gráficos usam `data_despesa`**, o dia em que o gasto aconteceu. `created_at` é só o momento do cadastro e aparece apenas na página da despesa. As despesas anteriores ao campo receberam da API o dia do cadastro. No formulário a data começa vazia, para um gasto antigo não ir parar no mês atual por descuido.
 - **Sessão:** o token fica no `localStorage`. Um 401 com token gravado apaga o token e dispara `EVENTO_SESSAO_EXPIRADA`, que avisa a pessoa. `ExigeLogin` protege as rotas de gestão e devolve a pessoa à página pedida.
+- **Rascunho:** se a sessão vence com o formulário de despesa aberto, `useGuardarRascunho` guarda os campos na memória e `useRascunho` os devolve depois do login.
+- **Excluir** usa `useExcluir`, não `useSalvar`: a página do registro some quando ele sai da lista, então a navegação acontece antes.
+- **Erro inesperado** cai em `LimiteDeErro`, em volta das telas (o menu continua) e do app inteiro. Filtros inválidos na URL são descartados por `filtrosValidos`.
+- **App instalado:** o que muda em relação ao navegador fica em `src/lib/aparelho.ts` (abrir arquivo, compartilhar) e em `useBotaoVoltar`. Os links compartilhados usam `VITE_SITE_URL`, porque no app o endereço é `https://localhost`.
 - **Dinheiro é somado em centavos** (`somar`), e `repartir` distribui sempre exatamente 100 azulejos.
 - **Filtros e ordenação vivem na URL**, para poder voltar, recarregar e compartilhar.
 - **CNPJ alfanumérico** é aceito e validado em `src/lib/documento.ts`, com a mesma regra da API.
@@ -97,5 +101,5 @@ Bernardo pediu commits sem abrir pull request.
 
 - Testar em um aparelho Android de verdade, com o roteiro do README. O APK de desenvolvimento já compila a partir de um clone limpo.
 - Conferir no aparelho o envio de comprovante pela câmera. Os testes cobrem o envio, a desistência e a falha, com a câmera simulada.
-- Conferir no aparelho três pontos que, pela leitura do código, devem falhar: o PDF não aparece dentro do app (o WebView do Android não exibe PDF), "Abrir em outra aba" troca a tela do app pelo arquivo, e o botão voltar do sistema fecha o app em vez de voltar de tela (falta o `@capacitor/app`).
+- Conferir no aparelho o que só foi testado com os plugins simulados: abrir PDF e imagem no leitor do aparelho, compartilhar, e o botão voltar (fecha janela, volta de tela, minimiza).
 - Publicar a API. Sem ela, a versão publicada não tem dados. Bernardo disse que não há urgência.

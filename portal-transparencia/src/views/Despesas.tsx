@@ -15,7 +15,7 @@ import { useDespesas, useFornecedores, useOrgaos } from '@/hooks/dados'
 import { useSessao } from '@/hooks/useSessao'
 import { useTitulo } from '@/hooks/useTitulo'
 import { somar } from '@/lib/analise'
-import { filtrarDespesas, ordenarDespesas, ORDENS, type Ordem } from '@/lib/filtros'
+import { filtrarDespesas, filtrosValidos, ordenarDespesas, ORDENS, type Ordem } from '@/lib/filtros'
 import { chaveMes, moeda, nomeMes, plural } from '@/lib/formato'
 
 const POR_PAGINA = 20
@@ -27,7 +27,8 @@ export default function Despesas() {
   const { data: despesas, error, refetch } = useDespesas()
   const { data: orgaos = [] } = useOrgaos()
   const { data: fornecedores = [] } = useFornecedores()
-  const [params, setParams] = useSearchParams()
+  const [endereco, setParams] = useSearchParams()
+  const params = useMemo(() => filtrosValidos(endereco), [endereco])
   const [filtrosAbertos, setFiltrosAbertos] = useState(false)
 
   /** Os filtros vivem na URL: dá para voltar, recarregar e mandar o link para alguém. */

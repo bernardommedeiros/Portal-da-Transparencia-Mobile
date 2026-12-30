@@ -4,7 +4,9 @@ import { Button } from 'react-aria-components'
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { Azulejo } from '@/components/Azulejo'
 import { BarraInferior } from '@/components/BarraInferior'
+import { LimiteDeErro } from '@/components/LimiteDeErro'
 import { CarregandoLista } from '@/components/ui/Estados'
+import { useBotaoVoltar } from '@/hooks/useBotaoVoltar'
 import { useSessao } from '@/hooks/useSessao'
 import { useTema } from '@/hooks/useTema'
 import { giro } from '@/lib/azulejo'
@@ -123,6 +125,8 @@ function useTrocaDePagina() {
 
 export function Estrutura() {
   const principal = useTrocaDePagina()
+  const { pathname, search } = useLocation()
+  useBotaoVoltar()
   return (
     <div className="flex min-h-svh flex-col">
       <a href="#conteudo" className="sr-only z-50 bg-tinta px-4 py-3 font-semibold text-louca focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
@@ -130,7 +134,9 @@ export function Estrutura() {
       </a>
       <Cabecalho />
       <main id="conteudo" ref={principal} tabIndex={-1} className="flex-1 focus-visible:outline-none">
-        <Suspense fallback={<div className="faixa py-10"><CarregandoLista /></div>}><Outlet /></Suspense>
+        <LimiteDeErro endereco={pathname + search}>
+          <Suspense fallback={<div className="faixa py-10"><CarregandoLista /></div>}><Outlet /></Suspense>
+        </LimiteDeErro>
       </main>
       <Rodape />
       <BarraInferior itens={NAVEGACAO} />

@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { beforeEach, expect, it } from 'vitest'
+import { token } from '@/services/api'
 import { abrir } from '@/test/abrir'
-import { novaDespesa, usarApiFalsa } from '@/test/apiFalsa'
+import { novaDespesa, SENHA, usarApiFalsa } from '@/test/apiFalsa'
 
 beforeEach(() => usarApiFalsa([novaDespesa(1, { valor: '100.00' })]))
 
@@ -57,4 +58,23 @@ it('recusa data futura e ano incompleto', async () => {
   expect(await screen.findByText('A data não pode ser futura.')).toBeVisible()
   fireEvent.change(campo, { target: { value: '0026-01-01' } })
   expect(await screen.findByText('Confira o ano, com quatro dígitos.')).toBeVisible()
+})
+
+it('devolve o que foi digitado quando a sessão vence no meio do cadastro', async () => {
+  const pessoa = abrir('/despesas/1/editar', { logado: true })
+  const campo = await screen.findByLabelText('O que foi pago')
+  await pessoa.clear(campo)
+  await pessoa.type(campo, 'Vacinas')
+  token.gravar('vencido')
+  await pessoa.click(screen.getByRole('button', { name: 'Salvar alterações' }))
+
+  await pessoa.type(await screen.findByLabelText('E-mail'), 'gestora@example.com')
+  await pessoa.type(screen.getByLabelText('Senha'), `${SENHA}{Enter}`)
+  expect(await screen.findByLabelText('O que foi pago')).toHaveValue('Vacinas')
+  expect(screen.getByText(/Recuperamos o que você já havia preenchido/)).toBeVisible()
+
+  // Só vale uma vez: depois de cancelar, o formulário volta a mostrar o que está gravado.
+  await pessoa.click(screen.getByRole('link', { name: 'Cancelar' }))
+  await pessoa.click(await screen.findByRole('link', { name: 'Editar' }))
+  expect(await screen.findByLabelText('O que foi pago')).toHaveValue('Medicamentos')
 })

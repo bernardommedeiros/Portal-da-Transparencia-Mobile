@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { filtrarDespesas, ordenarDespesas } from '@/lib/filtros'
+import { filtrarDespesas, filtrosValidos, ordenarDespesas } from '@/lib/filtros'
 import { novaDespesa } from '@/test/apiFalsa'
 
 const despesas = [
@@ -14,6 +14,9 @@ it.each([
   ['busca=vigilancia', [2]],
   ['busca=medicamentos educacao', [3]],
   ['busca=99.999.003', [2]],
+  ['busca=99999003000148', [2]],
+  ['busca=99999003 vigilancia', [2]],
+  ['busca=99999009', []],
   ['orgao=2', [3]],
   ['fornecedor=2', [2]],
   ['mes=2026-02', [3]],
@@ -30,4 +33,11 @@ it('ordena sem alterar a lista original', () => {
   expect(ordem('maior')).toEqual([2, 3, 1])
   expect(ordem('menor')).toEqual([1, 3, 2])
   expect(despesas.map((d) => d.id)).toEqual([1, 2, 3])
+})
+
+it('ignora filtros que não fazem sentido e mantém os demais', () => {
+  const limpar = (busca: string) => filtrosValidos(new URLSearchParams(busca)).toString()
+  expect(limpar('mes=abc&min=x&max=-1&comprovante=talvez&orgao=2&pagina=3')).toBe('orgao=2&pagina=3')
+  expect(limpar('mes=2026-13')).toBe('')
+  expect(limpar('mes=2026-02&min=10.5&comprovante=nao')).toBe('mes=2026-02&min=10.5&comprovante=nao')
 })

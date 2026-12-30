@@ -8,6 +8,7 @@ import { BuscaOpcao, CampoData, CampoMoeda, CampoTexto } from '@/components/ui/C
 import { CarregandoLista, Falha } from '@/components/ui/Estados'
 import { botao } from '@/components/ui/estilos'
 import { useDespesas, useFornecedores, useOrgaos, useSalvar } from '@/hooks/dados'
+import { useGuardarRascunho, useRascunho } from '@/hooks/useRascunho'
 import { useTitulo } from '@/hooks/useTitulo'
 import { chaveDia } from '@/lib/formato'
 import { despesasService } from '@/services/portal'
@@ -27,6 +28,8 @@ const esquema = z.object({
     .refine((dia) => !dia || dia >= PRIMEIRO_DIA, 'Confira o ano, com quatro dígitos.')
     .refine((dia) => dia <= chaveDia(new Date()), 'A data não pode ser futura.'),
 })
+
+type Campos = z.infer<typeof esquema>
 
 export default function DespesaForm() {
   const { id } = useParams()
@@ -68,9 +71,10 @@ function Formulario({ despesa, orgaos, fornecedores }: Props) {
     (dados: DespesaPayload) => (despesa ? despesasService.editar(despesa.id, dados) : despesasService.criar(dados)),
     despesa ? 'Alterações salvas.' : 'Despesa registrada.',
   )
-  const { control, handleSubmit } = useForm<z.infer<typeof esquema>>({
+  const rascunho = useRascunho<Campos>()
+  const { control, handleSubmit, getValues } = useForm<Campos>({
     resolver: zodResolver(esquema),
-    defaultValues: {
+    defaultValues: rascunho ?? {
       descricao: despesa?.descricao ?? '',
       orgao_id: despesa?.orgao_id,
       fornecedor_id: despesa?.fornecedor_id,
@@ -79,6 +83,7 @@ function Formulario({ despesa, orgaos, fornecedores }: Props) {
       data_despesa: despesa?.data_despesa ?? '',
     },
   })
+  useGuardarRascunho(getValues)
 
   const enviar = handleSubmit((dados) =>
     salvar.mutate({ ...dados, valor: dados.valor.toFixed(2) }, {
@@ -87,6 +92,7 @@ function Formulario({ despesa, orgaos, fornecedores }: Props) {
 
   return (
     <form onSubmit={enviar} noValidate className="mt-8 flex flex-col gap-6">
+      {rascunho && <p role="status" className="rounded-controle bg-lavado px-4 py-3">Sua sessão tinha terminado. Recuperamos o que você já havia preenchido.</p>}
       <Controller control={control} name="descricao" render={({ field, fieldState }) => (
         <CampoTexto rotulo="O que foi pago" ajuda="Escreva como um vizinho entenderia. Exemplo: Material de limpeza." {...field} erro={fieldState.error?.message} />
       )} />

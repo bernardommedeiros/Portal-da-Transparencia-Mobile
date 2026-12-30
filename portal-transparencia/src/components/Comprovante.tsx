@@ -1,5 +1,4 @@
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
-import { Capacitor } from '@capacitor/core'
 import { ArrowSquareOutIcon, CameraIcon, FileArrowUpIcon, TrashIcon } from '@phosphor-icons/react'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
@@ -11,6 +10,7 @@ import { botao } from '@/components/ui/estilos'
 import { Confirmar } from '@/components/ui/Janela'
 import { useSalvar } from '@/hooks/dados'
 import { useSessao } from '@/hooks/useSessao'
+import { abrirNoAparelho, noAparelho } from '@/lib/aparelho'
 import { mensagemDeErro } from '@/services/api'
 import { comprovanteService } from '@/services/portal'
 import type { Despesa } from '@/types/api.types'
@@ -68,18 +68,34 @@ function Visualizar({ despesa }: { despesa: Despesa }) {
       </div>
     )
   }
-  if (!url) return <Vulto className="aspect-[4/5] w-full rounded-painel" />
+  if (!arquivo || !url) return <Vulto className="aspect-[4/5] w-full rounded-painel" />
+
+  const pdf = despesa.comprovante_mime === 'application/pdf'
+  const nativo = noAparelho()
+  const abrir = async () => {
+    try {
+      await abrirNoAparelho(arquivo, `comprovante-${despesa.id}`, despesa.comprovante_mime ?? '')
+    } catch {
+      toast.error('Não conseguimos abrir o arquivo. Confira se o aparelho tem um aplicativo que abre este tipo de arquivo.')
+    }
+  }
 
   return (
     <>
       <div className="overflow-hidden rounded-painel border bg-lavado">
-        {despesa.comprovante_mime === 'application/pdf'
-          ? <iframe src={url} title={`Comprovante de ${despesa.descricao}`} className="h-[36rem] w-full" />
+        {pdf && nativo ? <p className="px-6 py-14 text-center text-tinta-media">O comprovante é um PDF e abre no leitor do seu aparelho.</p>
+          : pdf ? <iframe src={url} title={`Comprovante de ${despesa.descricao}`} className="h-[36rem] w-full" />
           : <img src={url} alt={`Comprovante de ${despesa.descricao}`} className="mx-auto max-h-[36rem] w-auto" />}
       </div>
-      <a href={url} target="_blank" rel="noreferrer" className={botao('contorno')}>
-        <ArrowSquareOutIcon aria-hidden className="size-5" />Abrir em outra aba
-      </a>
+      {nativo ? (
+        <Botao variante="contorno" onPress={abrir}>
+          <ArrowSquareOutIcon aria-hidden className="size-5" />{pdf ? 'Abrir PDF' : 'Abrir imagem'}
+        </Botao>
+      ) : (
+        <a href={url} target="_blank" rel="noreferrer" className={botao('contorno')}>
+          <ArrowSquareOutIcon aria-hidden className="size-5" />Abrir em outra aba
+        </a>
+      )}
     </>
   )
 }
@@ -124,7 +140,7 @@ function Enviar({ id, trocar }: { id: number; trocar: boolean }) {
             <FileArrowUpIcon aria-hidden className="size-5" />Escolher arquivo
           </Botao>
         </FileTrigger>
-        {Capacitor.isNativePlatform() && (
+        {noAparelho() && (
           <Botao variante="contorno" onPress={fotografar} isDisabled={enviar.isPending}>
             <CameraIcon aria-hidden className="size-5" />Tirar foto
           </Botao>

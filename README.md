@@ -134,8 +134,10 @@ Para abrir o projeto no Android Studio, use `npx cap open android`. Para só ger
 2. **Login:** entre com o usuário gestor. A senha aparece no log da API, como explica o README dela.
 3. **Câmera:** abra uma despesa, toque em **Tirar foto**, fotografe e confirme. Deve aparecer "Comprovante anexado." e a foto na página, na posição certa.
 4. **Cancelar:** toque em **Tirar foto** e volte sem fotografar. Nada deve mudar, e nenhum erro deve aparecer.
-5. **Arquivo:** em **Escolher arquivo**, envie um JPG ou PNG e depois um PDF. O envio deve funcionar, mas é provável que o PDF não apareça dentro do app (veja "O que falta" no [AGENTS.md](AGENTS.md)).
+5. **Arquivo:** em **Escolher arquivo**, envie um JPG ou PNG e depois um PDF. **Abrir imagem** e **Abrir PDF** devem abrir o arquivo em outro aplicativo do aparelho.
 6. **Sem conexão:** rode `adb reverse --remove-all` e tente enviar outra foto. Deve aparecer o aviso de falha de conexão. Rode de novo o comando do Passo 3 ao terminar.
+7. **Botão voltar:** com uma janela aberta, ele fecha a janela; nas telas, volta para a anterior; na primeira, minimiza o app.
+8. **Compartilhar:** em uma despesa, toque em **Compartilhar**. O link enviado deve começar com o endereço público do site, e não com `https://localhost`.
 
 O app não pede permissão de câmera, e isso é o esperado: a foto é tirada pelo aplicativo de câmera do aparelho.
 

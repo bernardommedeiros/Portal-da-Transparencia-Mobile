@@ -1,6 +1,9 @@
 import { chaveMes, semAcento } from '@/lib/formato'
 import type { Despesa } from '@/types/api.types'
 
+/** Para achar "99999001000159" em "99.999.001/0001-59", e o contrário. */
+const soLetrasENumeros = (texto: string) => semAcento(texto).replace(/[^0-9a-z]/g, '')
+
 export const ORDENS = [
   { id: 'recente', nome: 'Mais recentes' },
   { id: 'antiga', nome: 'Mais antigas' },
@@ -9,6 +12,20 @@ export const ORDENS = [
 ] as const
 
 export type Ordem = (typeof ORDENS)[number]['id']
+
+const numero = (v: string) => Number.isFinite(Number(v)) && Number(v) >= 0
+
+const VALIDOS: Record<string, (valor: string) => boolean> = {
+  mes: (v) => /^\d{4}-(0[1-9]|1[0-2])$/.test(v),
+  min: numero,
+  max: numero,
+  comprovante: (v) => v === 'sim' || v === 'nao',
+}
+
+/** O endereço pode ter sido digitado ou cortado: um filtro que não faz sentido é ignorado, em vez de quebrar a tela. */
+export function filtrosValidos(params: URLSearchParams) {
+  return new URLSearchParams([...params].filter(([chave, valor]) => VALIDOS[chave]?.(valor) ?? true))
+}
 
 export function filtrarDespesas(despesas: Despesa[], filtros: URLSearchParams) {
   const f = (chave: string) => filtros.get(chave)
@@ -24,7 +41,8 @@ export function filtrarDespesas(despesas: Despesa[], filtros: URLSearchParams) {
     if (f('comprovante') && (f('comprovante') === 'sim') !== !!d.comprovante_path) return false
     if (termos.length === 0) return true
     const texto = semAcento(`${d.descricao} ${d.orgao.name} ${d.fornecedor.name} ${d.fornecedor.document}`)
-    return termos.every((t) => texto.includes(t))
+    const documento = soLetrasENumeros(d.fornecedor.document)
+    return termos.every((t) => texto.includes(t) || (/\d/.test(t) && documento.includes(soLetrasENumeros(t))))
   })
 }
 
