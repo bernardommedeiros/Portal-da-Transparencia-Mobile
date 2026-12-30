@@ -18,7 +18,7 @@ O Portal da Transparência mostra gastos públicos fictícios para qualquer pess
 | Início | `feat/inicio` | Pronto |
 | Lista de despesas | `feat/lista-despesas` | Pronto |
 | Página da despesa e comprovante | `feat/pagina-despesa` | Pronto |
-| Cadastro e edição de despesa | `feat/cadastro-despesa` | A fazer |
+| Cadastro e edição de despesa | `feat/cadastro-despesa` | Pronto |
 | Órgãos e fornecedores | `feat/orgaos-fornecedores` | A fazer |
 | Gráficos | `feat/graficos` | A fazer |
 
@@ -79,7 +79,7 @@ Bernardo pediu commits sem abrir pull request.
 
 ## O que falta
 
-- Próximo módulo: **Cadastro e edição de despesa**, na branch `feat/cadastro-despesa`. O código aprovado de todos os módulos está na branch `claude/project-thread-wy3wm0`; traga de lá só os arquivos do módulo.
+- Próximo módulo: **Órgãos e fornecedores**, na branch `feat/orgaos-fornecedores`. O código aprovado de todos os módulos está na branch `claude/project-thread-wy3wm0`; traga de lá só os arquivos do módulo.
 - Testar em um aparelho Android de verdade.
 - Conferir no Android o envio de comprovante pela câmera.
 - Publicar a API. Sem ela, a versão publicada não tem dados. Bernardo disse que não há urgência.

@@ -5,11 +5,13 @@ import { I18nProvider } from 'react-aria-components'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { Estrutura } from '@/components/Estrutura'
+import { ExigeLogin } from '@/components/ExigeLogin'
 import { SessaoProvider } from '@/components/SessaoProvider'
 import { Inicio } from '@/views/Inicio'
 
 const Despesas = lazy(() => import('@/views/Despesas'))
 const Despesa = lazy(() => import('@/views/Despesa'))
+const DespesaForm = lazy(() => import('@/views/DespesaForm'))
 const Entrar = lazy(() => import('@/views/Entrar'))
 const NaoEncontrada = lazy(() => import('@/views/NaoEncontrada'))
 
@@ -29,6 +31,10 @@ export default function App() {
                 <Route index element={<Inicio />} />
                 <Route path="dashboard" element={<Navigate to="/" replace />} />
                 <Route path="despesas" element={<Despesas />} />
+                <Route element={<ExigeLogin />}>
+                  <Route path="despesas/nova" element={<DespesaForm />} />
+                  <Route path="despesas/:id/editar" element={<DespesaForm />} />
+                </Route>
                 <Route path="despesas/:id" element={<Despesa />} />
                 <Route path="entrar" element={<Entrar />} />
                 <Route path="*" element={<NaoEncontrada />} />
