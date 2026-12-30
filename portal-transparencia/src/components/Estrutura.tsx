@@ -1,9 +1,10 @@
-import { HouseIcon, MoonIcon, SunIcon } from '@phosphor-icons/react'
+import { HouseIcon, MoonIcon, SignInIcon, SignOutIcon, SunIcon } from '@phosphor-icons/react'
 import { Suspense, useEffect, useRef } from 'react'
 import { Button } from 'react-aria-components'
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { Azulejo } from '@/components/Azulejo'
 import { CarregandoLista } from '@/components/ui/Estados'
+import { useSessao } from '@/hooks/useSessao'
 import { useTema } from '@/hooks/useTema'
 import { giro } from '@/lib/azulejo'
 import { cn } from '@/lib/utils'
@@ -24,7 +25,9 @@ function Marca() {
 }
 
 function Cabecalho() {
+  const { usuario, sair } = useSessao()
   const { escuro, alternar } = useTema()
+  const { pathname, search } = useLocation()
   const acao = 'flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-controle px-1.5 sm:px-2.5 font-semibold hover:bg-lavado'
 
   return (
@@ -50,6 +53,15 @@ function Cabecalho() {
           <Button onPress={alternar} aria-label={escuro ? 'Usar tema claro' : 'Usar tema escuro'} className={acao}>
             {escuro ? <SunIcon aria-hidden className="size-5" /> : <MoonIcon aria-hidden className="size-5" />}
           </Button>
+          {usuario ? (
+            <Button onPress={sair} className={acao}>
+              <SignOutIcon aria-hidden className="size-5" /> Sair
+            </Button>
+          ) : (
+            <Link to="/entrar" state={{ voltar: pathname + search }} className={acao}>
+              <SignInIcon aria-hidden className="size-5" /> Entrar
+            </Link>
+          )}
         </div>
       </div>
     </header>
