@@ -34,6 +34,6 @@ A paleta foi verificada para daltonismo entre vizinhos na ordem fixa, em tema cl
 
 - Área de toque mínima de 44 px em botões e campos. Raio de 8 px em controles e 14 px em painéis.
 - Campos sempre com rótulo visível; o erro aparece junto do campo e diz como resolver.
-- Em telas menores, a navegação é uma barra escura flutuante. Um azulejo amarelo marca a tela atual, desliza até o item tocado e gira ao assentar. Os nomes ficam sempre visíveis.
+- Em telas menores, a navegação é uma fileira de azulejos claros, de ponta a ponta. O da tela atual é pintado, desliza até o item tocado e o desenho gira ao assentar. Os nomes ficam sempre visíveis. O dourado dele (`--atual`) é só da barra e não é a cor Ipê dos órgãos: no tema claro é um mel suave; no escuro, um dourado fechado.
 - Janelas sobem do rodapé no celular e ficam no centro em telas maiores.
 - Filtros e ordenação vivem na URL, para poder voltar, recarregar e compartilhar.
