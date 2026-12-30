@@ -11,13 +11,24 @@ const mesCurtoFmt = new Intl.DateTimeFormat('pt-BR', { month: 'short' })
 export const moeda = (valor: number) => moedaFmt.format(valor)
 export const moedaCurta = (valor: number) => curtaFmt.format(valor)
 export const porcento = (fracao: number) => pctFmt.format(fracao)
-export const data = (iso: string) => dataFmt.format(new Date(iso)).replaceAll('.', '').replaceAll(' de ', ' ')
-export const dataLonga = (iso: string) => dataLongaFmt.format(new Date(iso))
+/**
+ * `new Date('2026-03-01')` é meia-noite em UTC, ou seja, 28 de fevereiro no Brasil.
+ * Uma data sem hora vale pelo dia escrito, em qualquer fuso; o meio-dia foge das trocas de horário de verão.
+ */
+const paraData = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00` : iso)
+
+export const data = (iso: string) => dataFmt.format(paraData(iso)).replaceAll('.', '').replaceAll(' de ', ' ')
+export const dataLonga = (iso: string) => dataLongaFmt.format(paraData(iso))
 
 /** Mês no formato "2026-03", no fuso de quem lê. */
 export function chaveMes(iso: string | Date) {
-  const d = new Date(iso)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+  return chaveDia(iso).slice(0, 7)
+}
+
+/** Dia no formato "2026-03-01", no fuso de quem lê. */
+export function chaveDia(iso: string | Date) {
+  const d = typeof iso === 'string' ? paraData(iso) : iso
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
 const mesParaData = (chave: string) => new Date(Number(chave.slice(0, 4)), Number(chave.slice(5)) - 1, 1)

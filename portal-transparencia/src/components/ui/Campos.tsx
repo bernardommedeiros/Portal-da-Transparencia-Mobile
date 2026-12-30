@@ -43,6 +43,27 @@ export function CampoTexto({ rotulo, erro, ajuda, className, placeholder, ref, .
   )
 }
 
+interface CampoDataProps extends Base {
+  /** No formato "2026-03-01"; vazio quando falta alguma parte. */
+  valor: string
+  aoMudar: (valor: string) => void
+  aoSair?: () => void
+  minimo?: string
+  maximo?: string
+  ref?: Ref<HTMLInputElement>
+}
+
+/** Usa o calendário do próprio aparelho, que no celular é o que a pessoa já conhece. */
+export function CampoData({ rotulo, erro, ajuda, className, valor, aoMudar, aoSair, minimo, maximo, ref }: CampoDataProps) {
+  return (
+    <TextField type="date" value={valor} onChange={aoMudar} onBlur={aoSair} isInvalid={!!erro} validationBehavior="aria" className={cn('flex flex-col gap-1.5', className)}>
+      <Label className={rotuloCls}>{rotulo}</Label>
+      <Input ref={ref} min={minimo} max={maximo} className={cn(caixaCampo, 'numeros sm:max-w-60')} />
+      <Rodape erro={erro} ajuda={ajuda} />
+    </TextField>
+  )
+}
+
 interface CampoMoedaProps extends Base {
   /** null quando vazio. */
   valor: number | null

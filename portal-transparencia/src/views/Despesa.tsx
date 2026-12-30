@@ -76,10 +76,13 @@ export default function Despesa() {
               <Link to={`/fornecedores/${despesa.fornecedor_id}`} className="text-lg font-semibold underline decoration-rejunte-forte underline-offset-4 hover:decoration-2">{despesa.fornecedor.name}</Link>
               <p className="numeros mt-1 text-tinta-media">{despesa.fornecedor.document}</p>
             </dd>
-            <dt>Registrada em</dt>
-            <dd className="-mt-4 text-lg sm:mt-0"><time dateTime={despesa.created_at}>{dataLonga(despesa.created_at)}</time></dd>
+            <dt>Data da despesa</dt>
+            <dd className="-mt-4 text-lg sm:mt-0"><time dateTime={despesa.data_despesa}>{dataLonga(despesa.data_despesa)}</time></dd>
             <dt>Registro</dt>
-            <dd className="numeros -mt-4 text-lg sm:mt-0">nº {despesa.id}</dd>
+            <dd className="-mt-4 sm:mt-0">
+              <p className="numeros text-lg">nº {despesa.id}</p>
+              <p className="mt-1 text-tinta-media">Incluída no portal em <time dateTime={despesa.created_at}>{dataLonga(despesa.created_at)}</time>.</p>
+            </dd>
           </dl>
 
           <div className="flex flex-wrap gap-3">

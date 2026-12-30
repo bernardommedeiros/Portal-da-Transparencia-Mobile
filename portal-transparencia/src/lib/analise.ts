@@ -67,7 +67,7 @@ export function ultimosMeses(quantos: number, hoje = new Date()) {
 export function porMes(despesas: Despesa[], quantos = 12) {
   const chaves = ultimosMeses(quantos)
   return chaves.map((mes) => {
-    const itens = despesas.filter((d) => chaveMes(d.created_at) === mes)
+    const itens = despesas.filter((d) => chaveMes(d.data_despesa) === mes)
     return { mes, total: somar(itens), quantidade: itens.length }
   })
 }
