@@ -75,6 +75,7 @@ Bernardo pediu commits sem abrir pull request.
 - Ligar o campo de busca direto à URL faz perder letras de quem digita rápido. `CampoBusca` guarda o texto e só grava na URL depois de uma pausa; há teste para isso.
 - Não invalide a consulta `comprovante` depois de excluir uma despesa: ela é buscada de novo e volta 404.
 - O Nivo não aceita `defs` de tipo próprio na pizza. As fatias usam `url(#fatia-…)` com um `<pattern>` nosso.
+- `NumberField` só entrega o valor quando a pessoa sai do campo. Se isso muda a altura da página, o botão de enviar anda no meio do clique e o clique se perde. Por isso `CampoMoeda` tem `guardarLinhaDoErro`. O jsdom não mede layout, então confira esse caso no navegador.
 - O NumberFlow não funciona no jsdom; o teste do início o substitui.
 - O jsdom não tem `matchMedia` nem `ResizeObserver`; `src/test/setup.ts` cobre os dois.
 - O ESLint impede exportar hook e componente no mesmo arquivo, e reatribuir variáveis durante a renderização.
