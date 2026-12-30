@@ -48,11 +48,16 @@ interface CampoMoedaProps extends Base {
   valor: number | null
   aoMudar: (valor: number | null) => void
   aoSair?: () => void
+  /**
+   * Guarda a linha do erro mesmo sem erro. O valor só é lido quando a pessoa sai do campo, e sair costuma ser
+   * apertar o botão de enviar: se o erro sumisse da página nessa hora, o botão andaria e o clique se perderia.
+   */
+  guardarLinhaDoErro?: boolean
   placeholder?: string
   ref?: Ref<HTMLInputElement>
 }
 
-export function CampoMoeda({ rotulo, erro, ajuda, className, valor, aoMudar, aoSair, placeholder = 'R$ 0,00', ref }: CampoMoedaProps) {
+export function CampoMoeda({ rotulo, erro, ajuda, className, valor, aoMudar, aoSair, guardarLinhaDoErro, placeholder = 'R$ 0,00', ref }: CampoMoedaProps) {
   return (
     <NumberField
       value={valor ?? NaN}
@@ -65,8 +70,8 @@ export function CampoMoeda({ rotulo, erro, ajuda, className, valor, aoMudar, aoS
       className={cn('flex flex-col gap-1.5', className)}
     >
       <Label className={rotuloCls}>{rotulo}</Label>
-      <Input ref={ref} placeholder={placeholder} className={cn(caixaCampo, 'numeros')} />
-      <Rodape erro={erro} ajuda={ajuda} />
+      <Input ref={ref} placeholder={placeholder} className={cn(caixaCampo, 'numeros', guardarLinhaDoErro && 'sm:max-w-60')} />
+      {guardarLinhaDoErro ? <div className="min-h-5"><Rodape erro={erro} ajuda={ajuda} /></div> : <Rodape erro={erro} ajuda={ajuda} />}
     </NumberField>
   )
 }
