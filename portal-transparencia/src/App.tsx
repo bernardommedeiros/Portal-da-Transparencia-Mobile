@@ -1,28 +1,36 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { Layout } from '@/components/layout/Layout';
-import { Dashboard } from '@/views/Dashboard';
-import { Despesas } from '@/views/Despesas/Despesas';
-import { Orgaos } from '@/views/Orgaos/Orgaos'
-import { Fornecedores } from '@/views/Fornecedores/Fornecedores'
-import { NotFound } from '@/views/NotFound'
-import { Toaster } from '@/components/ui/sonner'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MotionConfig } from 'motion/react'
+import { lazy, useState } from 'react'
+import { I18nProvider } from 'react-aria-components'
+import { Route, Routes } from 'react-router-dom'
+import { Toaster } from 'sonner'
+import { Estrutura } from '@/components/Estrutura'
+import { EmObras } from '@/views/EmObras'
 
-function App() {
+const NaoEncontrada = lazy(() => import('@/views/NaoEncontrada'))
+
+const criarCliente = () => new QueryClient({
+  defaultOptions: { queries: { staleTime: 60_000, retry: 1 } },
+})
+
+export default function App() {
+  const [cliente] = useState(criarCliente)
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/despesas" element={<Despesas />} />
-          <Route path="/orgaos" element={<Orgaos />} />
-          <Route path="/fornecedores" element={<Fornecedores />} />
-        </Route>
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-      <Toaster />
-    </BrowserRouter>
+    <I18nProvider locale="pt-BR">
+      <MotionConfig reducedMotion="user">
+        <QueryClientProvider client={cliente}>
+          <Routes>
+            <Route element={<Estrutura />}>
+              <Route index element={<EmObras />} />
+              <Route path="*" element={<NaoEncontrada />} />
+            </Route>
+          </Routes>
+          <Toaster
+            position="top-center"
+            toastOptions={{ className: '!rounded-controle !border-rejunte !bg-esmalte !font-sans !text-base !text-tinta' }}
+          />
+        </QueryClientProvider>
+      </MotionConfig>
+    </I18nProvider>
   )
 }
-
-export default App

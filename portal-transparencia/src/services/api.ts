@@ -1,55 +1,41 @@
-import axios, { AxiosError } from 'axios';
-import { type AppError, ERROR_TRANSLATIONS } from '@/types/error.types';
+import axios from 'axios'
+
+const CHAVE_TOKEN = 'sessao.token'
+
+export const token = {
+  ler: () => localStorage.getItem(CHAVE_TOKEN),
+  gravar: (valor: string) => localStorage.setItem(CHAVE_TOKEN, valor),
+  apagar: () => localStorage.removeItem(CHAVE_TOKEN),
+}
+
+export const EVENTO_SESSAO_EXPIRADA = 'sessao-expirada'
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
-});
+  headers: { Accept: 'application/json' },
+})
 
 api.interceptors.request.use((config) => {
-  const apiKey = import.meta.env.VITE_API_KEY;
-  if (apiKey && config.headers) {
-    config.headers['X-API-Key'] = apiKey;
+  const valor = token.ler()
+  if (valor) config.headers.Authorization = `Bearer ${valor}`
+  return config
+})
+
+api.interceptors.response.use(undefined, (erro: unknown) => {
+  if (axios.isAxiosError(erro) && erro.response?.status === 401 && token.ler()) {
+    token.apagar()
+    window.dispatchEvent(new Event(EVENTO_SESSAO_EXPIRADA))
   }
-  return config;
-});
+  return Promise.reject(erro)
+})
 
-api.interceptors.response.use(
-  (response) => response,
-  (error: AxiosError) => {
-    let message = 'Ocorreu um erro inesperado. Tente novamente.';
-
-    if (!error.response) {
-      if (error.code === 'ERR_NETWORK') {
-        message = 'Não foi possível conectar ao servidor. Verifique sua internet.';
-      }
-    } else {
-      const data = error.response.data as any;
-      let rawMessage = data?.message || data?.error || (typeof data === 'string' ? data : null);
-      if (!rawMessage && data?.errors) {
-        const firstErrorKey = Object.keys(data.errors)[0]
-        const firstError = data.errors[firstErrorKey]
-        rawMessage = Array.isArray(firstError) ? firstError[0] : firstError
-      }
-      const backendMessage = typeof rawMessage === 'string' ? rawMessage.trim() : null
-      const translatedMessage = backendMessage && ERROR_TRANSLATIONS[backendMessage] ? ERROR_TRANSLATIONS[backendMessage] : backendMessage
-
-      const defaultMessages: Record<number, string> = {
-        400: 'Dados inválidos. Verifique as informações enviadas.',
-        401: 'Sessão expirada. Por favor, recarregue a página.',
-        403: 'Você não tem permissão para realizar esta ação.',
-        404: 'A informação solicitada não foi encontrada.',
-        409: 'Este registro já existe no sistema.',
-        413: 'O arquivo é grande demais para ser enviado.',
-        422: 'Não foi possível completar a ação. Verifique os dados enviados.',
-        500: 'O servidor está instável. Tente novamente em alguns instantes.',
-        504: 'O servidor está instável. Tente novamente mais tarde.',
-      }
-
-      message = translatedMessage || defaultMessages[error.response.status] || 'Ocorreu um erro inesperado. Tente novamente.';
-    }
-
-    const appError = error as AppError;
-    appError.friendlyMessage = message;
-    return Promise.reject(appError);
+/** A API sempre manda `message` em português; o resto cobre falha de rede e proxy. */
+export function mensagemDeErro(erro: unknown): string {
+  if (axios.isAxiosError<{ message?: string }>(erro)) {
+    if (!erro.response) return 'Não foi possível falar com o servidor. Confira sua conexão e tente de novo.'
+    if (erro.response.status === 413) return 'O arquivo passa do limite de 5 MB.'
+    if (erro.response.status === 429) return 'Muitas tentativas seguidas. Espere um minuto e tente de novo.'
+    if (erro.response.data?.message) return erro.response.data.message
   }
-);
+  return 'Algo deu errado do nosso lado. Tente de novo em instantes.'
+}
