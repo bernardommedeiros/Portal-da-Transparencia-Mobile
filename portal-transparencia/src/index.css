@@ -1,237 +1,121 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/gabarito";
+@import "@fontsource-variable/atkinson-hyperlegible-next";
+@plugin "tailwindcss-react-aria-components";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme inline {
-
-    --font-heading: var(--font-sans);
-
-    --font-sans: 'Geist Variable', sans-serif;
-
-    --color-sidebar-ring: var(--sidebar-ring);
-
-    --color-sidebar-border: var(--sidebar-border);
-
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-
-    --color-sidebar-accent: var(--sidebar-accent);
-
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-
-    --color-sidebar-primary: var(--sidebar-primary);
-
-    --color-sidebar-foreground: var(--sidebar-foreground);
-
-    --color-sidebar: var(--sidebar);
-
-    --color-chart-5: var(--chart-5);
-
-    --color-chart-4: var(--chart-4);
-
-    --color-chart-3: var(--chart-3);
-
-    --color-chart-2: var(--chart-2);
-
-    --color-chart-1: var(--chart-1);
-
-    --color-ring: var(--ring);
-
-    --color-input: var(--input);
-
-    --color-border: var(--border);
-
-    --color-destructive: var(--destructive);
-
-    --color-accent-foreground: var(--accent-foreground);
-
-    --color-accent: var(--accent);
-
-    --color-muted-foreground: var(--muted-foreground);
-
-    --color-muted: var(--muted);
-
-    --color-secondary-foreground: var(--secondary-foreground);
-
-    --color-secondary: var(--secondary);
-
-    --color-primary-foreground: var(--primary-foreground);
-
-    --color-primary: var(--primary);
-
-    --color-popover-foreground: var(--popover-foreground);
-
-    --color-popover: var(--popover);
-
-    --color-card-foreground: var(--card-foreground);
-
-    --color-card: var(--card);
-
-    --color-foreground: var(--foreground);
-
-    --color-background: var(--background);
-
-    --radius-sm: calc(var(--radius) * 0.6);
-
-    --radius-md: calc(var(--radius) * 0.8);
-
-    --radius-lg: var(--radius);
-
-    --radius-xl: calc(var(--radius) * 1.4);
-
-    --radius-2xl: calc(var(--radius) * 1.8);
-
-    --radius-3xl: calc(var(--radius) * 2.2);
-
-    --radius-4xl: calc(var(--radius) * 2.6);
-}
-
+/* Cor é dado: a interface usa só tinta e louça; os matizes pertencem aos azulejos. */
 :root {
+  color-scheme: light;
+  --louca: #f6f9f8;
+  --esmalte: #ffffff;
+  --rejunte: #d5dfdc;
+  --rejunte-forte: #7a8d88;
+  --tinta: #0c211e;
+  --tinta-media: #47605a;
+  --lavado: #e8efec;
+  --perigo: #b3261e;
+  --perigo-lavado: #fdecea;
+  --noite: #0c211e;
 
-    --background: oklch(1 0 0);
-
-    --foreground: oklch(0.145 0 0);
-
-    --card: oklch(1 0 0);
-
-    --card-foreground: oklch(0.145 0 0);
-
-    --popover: oklch(1 0 0);
-
-    --popover-foreground: oklch(0.145 0 0);
-
-    --primary: oklch(0.205 0 0);
-
-    --primary-foreground: oklch(0.985 0 0);
-
-    --secondary: oklch(0.97 0 0);
-
-    --secondary-foreground: oklch(0.205 0 0);
-
-    --muted: oklch(0.97 0 0);
-
-    --muted-foreground: oklch(0.556 0 0);
-
-    --accent: oklch(0.97 0 0);
-
-    --accent-foreground: oklch(0.205 0 0);
-
-    --destructive: oklch(0.577 0.245 27.325);
-
-    --border: oklch(0.922 0 0);
-
-    --input: oklch(0.922 0 0);
-
-    --ring: oklch(0.708 0 0);
-
-    --chart-1: oklch(0.87 0 0);
-
-    --chart-2: oklch(0.556 0 0);
-
-    --chart-3: oklch(0.439 0 0);
-
-    --chart-4: oklch(0.371 0 0);
-
-    --chart-5: oklch(0.269 0 0);
-
-    --radius: 0.625rem;
-
-    --sidebar: oklch(0.985 0 0);
-
-    --sidebar-foreground: oklch(0.145 0 0);
-
-    --sidebar-primary: oklch(0.205 0 0);
-
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-
-    --sidebar-accent: oklch(0.97 0 0);
-
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-
-    --sidebar-border: oklch(0.922 0 0);
-
-    --sidebar-ring: oklch(0.708 0 0);
+  --az-1: #2456c9; --az-1-m: #dce7ff; --az-1-t: #ffffff;
+  --az-2: #e8a400; --az-2-m: #5c3a00; --az-2-t: #0c211e;
+  --az-3: #0b8462; --az-3-m: #c9f0df; --az-3-t: #ffffff;
+  --az-4: #7a55c7; --az-4-m: #ebe2ff; --az-4-t: #ffffff;
+  --az-5: #e2552b; --az-5-m: #4a1204; --az-5-t: #071312;
+  --az-6: #3fa3d6; --az-6-m: #07344e; --az-6-t: #0c211e;
+  --az-7: #9b2458; --az-7-m: #ffd3e4; --az-7-t: #ffffff;
+  --az-8: #6b8e23; --az-8-m: #202e03; --az-8-t: #0c211e;
+  --az-0: #b9c8c3; --az-0-m: #dfe8e5; --az-0-t: #0c211e;
 }
 
 .dark {
+  color-scheme: dark;
+  --louca: #0e1a19;
+  --esmalte: #162523;
+  --rejunte: #2b3d3a;
+  --rejunte-forte: #728782;
+  --tinta: #ebf3f0;
+  --tinta-media: #a5bab4;
+  --lavado: #1f312e;
+  --perigo: #ff9d94;
+  --perigo-lavado: #3b1a17;
+  --noite: #1b2d2a;
 
-    --background: oklch(0.145 0 0);
+  --az-1: #4a78e8; --az-1-m: #0c1f52; --az-1-t: #071312;
+  --az-2: #c08600; --az-2-m: #2f1d00; --az-2-t: #071312;
+  --az-3: #159b76; --az-3-m: #03291e; --az-3-t: #071312;
+  --az-4: #8f6ddb; --az-4-m: #241047; --az-4-t: #071312;
+  --az-5: #de5c2c; --az-5-m: #3a0f03; --az-5-t: #071312;
+  --az-6: #3b98cb; --az-6-m: #052536; --az-6-t: #071312;
+  --az-7: #b8407a; --az-7-m: #ffd3e4; --az-7-t: #ffffff;
+  --az-8: #6f8f26; --az-8-m: #1a2603; --az-8-t: #071312;
+  --az-0: #3b504c; --az-0-m: #263a36; --az-0-t: #ebf3f0;
+}
 
-    --foreground: oklch(0.985 0 0);
+@theme inline {
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-display: "Gabarito Variable", system-ui, sans-serif;
 
-    --card: oklch(0.205 0 0);
+  --color-louca: var(--louca);
+  --color-esmalte: var(--esmalte);
+  --color-rejunte: var(--rejunte);
+  --color-rejunte-forte: var(--rejunte-forte);
+  --color-tinta: var(--tinta);
+  --color-tinta-media: var(--tinta-media);
+  --color-lavado: var(--lavado);
+  --color-perigo: var(--perigo);
+  --color-perigo-lavado: var(--perigo-lavado);
+  --color-noite: var(--noite);
 
-    --card-foreground: oklch(0.985 0 0);
-
-    --popover: oklch(0.205 0 0);
-
-    --popover-foreground: oklch(0.985 0 0);
-
-    --primary: oklch(0.922 0 0);
-
-    --primary-foreground: oklch(0.205 0 0);
-
-    --secondary: oklch(0.269 0 0);
-
-    --secondary-foreground: oklch(0.985 0 0);
-
-    --muted: oklch(0.269 0 0);
-
-    --muted-foreground: oklch(0.708 0 0);
-
-    --accent: oklch(0.269 0 0);
-
-    --accent-foreground: oklch(0.985 0 0);
-
-    --destructive: oklch(0.704 0.191 22.216);
-
-    --border: oklch(1 0 0 / 10%);
-
-    --input: oklch(1 0 0 / 15%);
-
-    --ring: oklch(0.556 0 0);
-
-    --chart-1: oklch(0.87 0 0);
-
-    --chart-2: oklch(0.556 0 0);
-
-    --chart-3: oklch(0.439 0 0);
-
-    --chart-4: oklch(0.371 0 0);
-
-    --chart-5: oklch(0.269 0 0);
-
-    --sidebar: oklch(0.205 0 0);
-
-    --sidebar-foreground: oklch(0.985 0 0);
-
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-
-    --sidebar-accent: oklch(0.269 0 0);
-
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-
-    --sidebar-border: oklch(1 0 0 / 10%);
-
-    --sidebar-ring: oklch(0.556 0 0);
+  --radius-controle: 0.5rem;
+  --radius-painel: 0.875rem;
+  --ease-saida: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
-  * {
-    border-color: var(--border);
-    outline-color: color-mix(in srgb, var(--ring), transparent 50%);
-  }
+  * { border-color: var(--rejunte); }
+
+  html { scrollbar-color: var(--rejunte-forte) var(--louca); -webkit-tap-highlight-color: transparent; }
+
   body {
-    background-color: var(--background);
-    color: var(--foreground);
-    overscroll-behavior-y: contain;
-  }
-  html {
+    background: var(--louca);
+    color: var(--tinta);
     font-family: var(--font-sans);
-    overscroll-behavior-y: contain;
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  button, [role="button"], a, [role="option"] { cursor: pointer; }
+  [data-disabled], :disabled { cursor: not-allowed; }
+
+  ::selection { background: var(--az-2); color: #0c211e; }
+
+  :focus-visible, [data-focus-visible] {
+    outline: 3px solid var(--tinta);
+    outline-offset: 2px;
+  }
+}
+
+/* Gabarito nos números: o zero cortado da Atkinson atrapalha a leitura de valores. */
+@utility numeros { font-family: var(--font-display); font-variant-numeric: tabular-nums; }
+@utility faixa { width: 100%; max-width: 80rem; margin-inline: auto; padding-inline: 1.25rem; @media (width >= 48rem) { padding-inline: 2rem; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
