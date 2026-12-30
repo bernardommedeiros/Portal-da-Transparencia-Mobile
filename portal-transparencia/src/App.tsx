@@ -12,6 +12,8 @@ import { Inicio } from '@/views/Inicio'
 const Despesas = lazy(() => import('@/views/Despesas'))
 const Despesa = lazy(() => import('@/views/Despesa'))
 const DespesaForm = lazy(() => import('@/views/DespesaForm'))
+const Entidades = lazy(() => import('@/views/Entidades'))
+const Entidade = lazy(() => import('@/views/Entidade'))
 const Entrar = lazy(() => import('@/views/Entrar'))
 const NaoEncontrada = lazy(() => import('@/views/NaoEncontrada'))
 
@@ -36,6 +38,10 @@ export default function App() {
                   <Route path="despesas/:id/editar" element={<DespesaForm />} />
                 </Route>
                 <Route path="despesas/:id" element={<Despesa />} />
+                <Route path="orgaos" element={<Entidades key="orgao" tipo="orgao" />} />
+                <Route path="orgaos/:id" element={<Entidade tipo="orgao" />} />
+                <Route path="fornecedores" element={<Entidades key="fornecedor" tipo="fornecedor" />} />
+                <Route path="fornecedores/:id" element={<Entidade tipo="fornecedor" />} />
                 <Route path="entrar" element={<Entrar />} />
                 <Route path="*" element={<NaoEncontrada />} />
               </Route>
