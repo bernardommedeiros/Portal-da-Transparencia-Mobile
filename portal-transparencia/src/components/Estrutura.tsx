@@ -1,4 +1,4 @@
-import { HouseIcon, MoonIcon, SignInIcon, SignOutIcon, SunIcon } from '@phosphor-icons/react'
+import { HouseIcon, MoonIcon, ReceiptIcon, SignInIcon, SignOutIcon, SunIcon } from '@phosphor-icons/react'
 import { Suspense, useEffect, useRef } from 'react'
 import { Button } from 'react-aria-components'
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 
 const NAVEGACAO = [
   { para: '/', nome: 'Início', Icone: HouseIcon },
+  { para: '/despesas', nome: 'Despesas', Icone: ReceiptIcon },
 ]
 
 function Marca() {
