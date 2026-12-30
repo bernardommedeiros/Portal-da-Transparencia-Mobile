@@ -1,7 +1,8 @@
 import type { Despesa, TipoEntidade } from '@/types/api.types'
+import type { Peca } from '@/lib/azulejo'
 import { chaveMes } from '@/lib/formato'
 
-export interface Grupo {
+export interface Grupo extends Peca {
   /** null é a soma dos grupos que não couberam no painel. */
   id: number | null
   nome: string
@@ -14,15 +15,15 @@ export const somar = (despesas: Despesa[]) =>
   despesas.reduce((s, d) => s + Math.round(Number(d.valor) * 100), 0) / 100
 
 export function agrupar(despesas: Despesa[], tipo: TipoEntidade): Grupo[] {
-  const porId = new Map<number, { nome: string; itens: Despesa[] }>()
+  const porId = new Map<number, { peca: Peca; nome: string; itens: Despesa[] }>()
   for (const d of despesas) {
-    const { id, name } = d[tipo]
+    const { id, name, ...resto } = d[tipo]
     const grupo = porId.get(id)
     if (grupo) grupo.itens.push(d)
-    else porId.set(id, { nome: name, itens: [d] })
+    else porId.set(id, { peca: 'cor' in resto ? { id, cor: resto.cor, motivo: resto.motivo } : { id }, nome: name, itens: [d] })
   }
   return [...porId]
-    .map(([id, g]) => ({ id, nome: g.nome, total: somar(g.itens), quantidade: g.itens.length }))
+    .map(([id, g]) => ({ ...g.peca, id, nome: g.nome, total: somar(g.itens), quantidade: g.itens.length }))
     .sort((a, b) => b.total - a.total)
 }
 

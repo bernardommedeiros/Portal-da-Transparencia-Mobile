@@ -11,7 +11,7 @@ export function ListaDespesas({ despesas, sem }: { despesas: Despesa[]; sem?: Ti
       {despesas.map((d) => (
         <li key={d.id}>
           <Link to={`/despesas/${d.id}`} className="group -mx-3 flex items-center gap-3 rounded-controle px-3 py-3 hover:bg-lavado sm:gap-4">
-            <Azulejo id={d.orgao_id} className="size-10 sm:size-11" />
+            <Azulejo de={d.orgao} className="size-10 sm:size-11" />
             <span className="min-w-0 flex-1">
               <span className="block leading-snug font-semibold group-hover:underline group-hover:underline-offset-4">{d.descricao}</span>
               <span className="block text-sm text-tinta-media">

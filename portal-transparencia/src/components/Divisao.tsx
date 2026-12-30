@@ -26,7 +26,7 @@ export function Divisao({ grupos, tipo, ativo, aoApontar }: Props) {
               onBlur={() => aoApontar(undefined)}
               className={cn('-mx-2 flex min-h-11 items-center gap-3 rounded-controle px-2 transition-colors', ativo === i && 'bg-lavado')}
             >
-              <Azulejo id={g.id} className="size-7" />
+              <Azulejo de={g} className="size-7" />
               <span className="min-w-0 flex-1 leading-tight">{g.nome}</span>
               <span className="numeros hidden text-tinta-media min-[24rem]:block">{moedaCurta(g.total)}</span>
               <span className="numeros w-14 text-right font-semibold">{porcento(total ? g.total / total : 0)}</span>

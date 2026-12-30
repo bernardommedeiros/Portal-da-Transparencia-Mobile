@@ -20,7 +20,7 @@ import { ENTIDADES } from '@/lib/entidades'
 import { moeda, plural, porcento } from '@/lib/formato'
 import { cn } from '@/lib/utils'
 import { fornecedoresService, orgaosService } from '@/services/portal'
-import type { Despesa, TipoEntidade } from '@/types/api.types'
+import type { Despesa, Fornecedor, Orgao, TipoEntidade } from '@/types/api.types'
 import NaoEncontrada from '@/views/NaoEncontrada'
 
 export default function Entidade({ tipo }: { tipo: TipoEntidade }) {
@@ -44,7 +44,7 @@ export default function Entidade({ tipo }: { tipo: TipoEntidade }) {
   const posicao = agrupar(despesas.data, tipo).findIndex((g) => g.id === id) + 1
 
   return (
-    <article style={vestir(id)}>
+    <article style={vestir(atual)}>
       <header className="bg-(--cor) text-(--cor-t)">
         <div className="faixa flex items-stretch justify-between gap-8">
           <div className="py-6 lg:py-10">
@@ -61,7 +61,7 @@ export default function Entidade({ tipo }: { tipo: TipoEntidade }) {
               )}
             </p>
           </div>
-          <Azulejo id={id} className="-mr-8 hidden h-auto w-72 self-end md:block" />
+          <Azulejo de={atual} className="-mr-8 hidden h-auto w-72 self-end md:block" />
         </div>
       </header>
 
@@ -73,7 +73,7 @@ export default function Entidade({ tipo }: { tipo: TipoEntidade }) {
   )
 }
 
-function Gestao({ tipo, atual, vinculos }: { tipo: TipoEntidade; atual: { id: number; name: string }; vinculos: number }) {
+function Gestao({ tipo, atual, vinculos }: { tipo: TipoEntidade; atual: Orgao | Fornecedor; vinculos: number }) {
   const { usuario } = useSessao()
   const navegar = useNavigate()
   const [aberta, setAberta] = useState<'editar' | 'excluir'>()

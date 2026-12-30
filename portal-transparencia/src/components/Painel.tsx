@@ -57,7 +57,7 @@ export function Painel({ grupos, divisao, ativo, aoApontar, aoAbrir, className }
               animate={{ rotate: 0, scale: 1, opacity: 1 }}
               transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1], delay: (coluna + linha) * 0.022 }}
             >
-              <Azulejo id={grupo.id} rotacao={giro(celula)} className="size-full" />
+              <Azulejo de={grupo} rotacao={giro(celula)} className="size-full" />
             </motion.div>
           </div>
         )

@@ -7,8 +7,8 @@ Um painel de 100 azulejos em que cada peça vale 1% do gasto. A referência são
 ## Regras
 
 1. **Cor é dado.** A interface usa só tinta (`--tinta`) e louça (`--louca`). Os oito matizes pertencem a órgãos e fornecedores.
-2. **A identidade segue o id**, nunca a posição no ranking. Filtrar não repinta ninguém (`src/lib/azulejo.ts`).
-3. **Cor nunca vem sozinha.** Cada identidade tem cor e motivo, e o nome vem sempre escrito ao lado. Do nono id em diante a cor se repete com outro motivo.
+2. **A identidade é fixa**, nunca segue a posição no ranking. No órgão, a cor é escolhida no cadastro e a forma é sorteada entre as que ainda não aparecem naquela cor. No fornecedor, as duas saem do id. Filtrar não repinta ninguém (`src/lib/azulejo.ts`).
+3. **Cor nunca vem sozinha.** Cada identidade tem cor e motivo, e o nome vem sempre escrito ao lado. Dois órgãos podem ter a mesma cor, mas com motivos diferentes. A escolha é entre as oito cores da paleta, que já foram verificadas; cor livre quebraria o contraste e o tema escuro.
 4. **O painel mostra no máximo nove grupos.** Com mais que isso, ficam os oito maiores e uma peça neutra soma o resto.
 5. **Informar sem acusar.** As comparações dizem a posição de um gasto, não se ele está certo ou errado.
 6. **Movimento com função.** As peças giram ao montar o painel e ao trocar a divisão. Com "reduzir movimento" ligado, o painel aparece pronto.

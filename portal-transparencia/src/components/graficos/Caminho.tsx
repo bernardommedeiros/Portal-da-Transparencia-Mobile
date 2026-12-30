@@ -23,10 +23,10 @@ function Maiores({ fluxos }: { fluxos: Fluxo[] }) {
     <ol className="space-y-5">
       {fluxos.filter((f) => f.de.id !== null && f.para.id !== null).slice(0, 6).map((f) => (
         <li key={`${f.de.id}-${f.para.id}`} className="flex gap-3">
-          <Azulejo id={f.de.id} className="size-10" />
+          <Azulejo de={f.de} className="size-10" />
           <div className="min-w-0 flex-1">
             <p className="leading-snug"><strong>{f.de.nome}</strong> pagou <span className="numeros font-semibold">{moeda(f.total)}</span> para <strong>{f.para.nome}</strong></p>
-            <div aria-hidden className="mt-2 h-2 rounded-r" style={{ width: `${(f.total / maximo) * 100}%`, background: `var(--az-${identidade(f.de.id).cor})` }} />
+            <div aria-hidden className="mt-2 h-2 rounded-r" style={{ width: `${(f.total / maximo) * 100}%`, background: `var(--az-${identidade(f.de).cor})` }} />
           </div>
         </li>
       ))}
@@ -39,7 +39,7 @@ function Diagrama({ fluxos }: { fluxos: Fluxo[] }) {
   const parado = useReducedMotion()
   const nos = new Map(fluxos.flatMap((f) => [
     // Só quem gasta tem cor aqui. Colorir os dois lados daria a mesma cor a um órgão e a um fornecedor.
-    [chave('de', f.de), { id: chave('de', f.de), nome: nomeDe(f.de, 'órgãos'), cor: cores.azulejo(identidade(f.de.id).cor) }],
+    [chave('de', f.de), { id: chave('de', f.de), nome: nomeDe(f.de, 'órgãos'), cor: cores.azulejo(identidade(f.de).cor) }],
     [chave('para', f.para), { id: chave('para', f.para), nome: nomeDe(f.para, 'fornecedores'), cor: cores.tinta }],
   ]))
 
