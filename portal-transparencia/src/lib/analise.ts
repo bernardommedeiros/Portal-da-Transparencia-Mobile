@@ -70,3 +70,46 @@ export function porMes(despesas: Despesa[], quantos = 12) {
     return { mes, total: somar(itens), quantidade: itens.length }
   })
 }
+
+export function acumular(meses: ReturnType<typeof porMes>) {
+  let acumulado = 0
+  return meses.map((m) => {
+    acumulado += m.total
+    return { ...m, acumulado }
+  })
+}
+
+/** Limites em reais; cada faixa vai do valor anterior até este. */
+const FAIXAS = [
+  [10_000, 'Até 10 mil'], [25_000, '10 a 25 mil'], [50_000, '25 a 50 mil'],
+  [100_000, '50 a 100 mil'], [250_000, '100 a 250 mil'], [Infinity, 'Mais de 250 mil'],
+] as const
+
+export function porFaixa(despesas: Despesa[]) {
+  return FAIXAS.map(([ate, faixa], i) => {
+    const de = i === 0 ? 0 : FAIXAS[i - 1][0]
+    const itens = despesas.filter((d) => Number(d.valor) > de && Number(d.valor) <= ate)
+    return { faixa, quantidade: itens.length, total: somar(itens) }
+  })
+}
+
+export interface Fluxo {
+  de: Grupo
+  para: Grupo
+  total: number
+}
+
+/** Quanto saiu de cada órgão para cada fornecedor, com os menores somados em "Outros". */
+export function fluxos(despesas: Despesa[], maximo = 5): Fluxo[] {
+  const orgaos = limitar(agrupar(despesas, 'orgao'), maximo)
+  const fornecedores = limitar(agrupar(despesas, 'fornecedor'), maximo)
+  const pertence = (grupos: Grupo[], g: Grupo, id: number) => (g.id === null ? !grupos.some((x) => x.id === id) : g.id === id)
+  return orgaos
+    .flatMap((de) => fornecedores.map((para) => ({
+      de,
+      para,
+      total: somar(despesas.filter((d) => pertence(orgaos, de, d.orgao_id) && pertence(fornecedores, para, d.fornecedor_id))),
+    })))
+    .filter((f) => f.total > 0)
+    .sort((a, b) => b.total - a.total)
+}

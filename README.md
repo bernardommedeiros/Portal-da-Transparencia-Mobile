@@ -6,9 +6,9 @@
 [![Capacitor](https://img.shields.io/badge/Capacitor-8-119EFF?logo=capacitor&logoColor=white)](https://capacitorjs.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 
-**Uma solução moderna e administrativa para consulta e fiscalização de gastos públicos.**
+**Veja para onde vai o dinheiro público: por órgão, por fornecedor e mês a mês.**
 
 
 </div>
@@ -17,49 +17,35 @@
 
 ## Visão Geral
 
-O **Portal da Transparência Mobile** é um aplicativo administrativo robusto projetado para oferecer transparência e controle sobre a gestão financeira pública. Construído com tecnologias de ponta, permite auditar despesas, gerenciar entidades e anexar comprovantes fiscais diretamente de dispositivos móveis.
+O **Portal da Transparência** mostra gastos públicos de um jeito que qualquer pessoa entende. A consulta é aberta; cadastrar, editar e excluir exige login. Os dados vêm da [Portal da Transparência API](https://github.com/bernardommedeiros/Portal-da-Transparencia-API), em Laravel, e são fictícios.
 
-## Funcionalidades Principais
+## Funcionalidades
 
-| Módulo | Descrição |
+| Tela | O que faz |
 | :--- | :--- |
-| **Dashboard Analítico** | Resumo financeiro com gráficos de rosca e barras (Recharts), agrupando gastos por órgão e fornecedor via endpoints de agregação. |
-| **Gestão de Despesas** | CRUD completo com listagem, filtros combinados (órgão, fornecedor, faixa de preço), criação, edição e exclusão com confirmação. |
-| **Órgãos e Fornecedores** | Gestão de entidades com suporte a listagem paginada. |
-| **Gestão de Comprovantes** | Integração nativa para upload de arquivos (PDF/Imagem) vinculados a despesas via câmera, galeria e/ou arquivos. |
-| **Visualização Detalhada** | Interface dedicada para conferência minuciosa de dados e acesso rápido a anexos e comprovantes de cada despesa. |
+| **Início** | Painel de 100 azulejos em que cada peça vale 1% do gasto, dividido por quem gastou ou quem recebeu, com gastos mês a mês e maiores despesas. |
+| **Gráficos** | Pizza por órgão ou fornecedor, gasto acumulado, diagrama do dinheiro entre órgãos e fornecedores, mapa de calor por mês e faixas de valor, com filtro de período e órgão. |
+| **Despesas** | Busca sem acento, filtros por órgão, fornecedor, mês, valor e comprovante, e ordenação. Tudo fica na URL, então o link pode ser compartilhado. |
+| **Despesa** | Valor, envolvidos, comprovante na própria página e comparação com gastos de mesma descrição. |
+| **Órgãos e Fornecedores** | Ranking por total e uma página para cada um, com a divisão dos gastos. |
+| **Gestão** | Com login: cadastro, edição e exclusão, e envio de comprovante por arquivo ou câmera. Aceita CNPJ alfanumérico. |
 
-## Funcionalidades secundárias/extras
-
-- **UI/UX**: Suporte nativo a **Dark Mode**, sistema de **Skeleton Loading** para uma experiência fluida em redes lentas e design **Mobile First**.
-- **Feedback em Tempo Real**: Notificações via **Toasts** para confirmação de operações e tratamento de erros.
-- **Poder Nativo**: Integração profunda com hardware via Capacitor para uso de Câmera e Seletor de Arquivos.
-- **Filtros Dinâmicos**: Sistema inteligente de busca e limpeza de filtros ativos para navegação otimizada na aba de despesas.
-- **Barra de Busca**: Barra de busca inteligente que permite buscar por nome, id de registro e documento nas abas de fornecedores e orgãos.
-- **Ordenação**: O aplicativo conta com um sistema de ordenação dinâmico em todas as listagens (A-Z/Z-A, maior/menor valor, mais recente/antigo).
-- **Tratamento de erros e comunicacao com o usuario**: O aplicativo conta com um sistema de tratamento de erros e comunicacao clara com o usuario, exibindo mensagens claras e objetivas para o usuario via **Toasts** ou páginas como em caso de **404**.
+Tema claro e escuro, navegação por teclado e respeito a "reduzir movimento". As decisões visuais estão em [DESIGN.md](portal-transparencia/DESIGN.md).
 
 ---
 
 ## Stack
 
-### Core & Frontend
-- **React 19**: Biblioteca base para a construção de interfaces reativas e performáticas.
-- **TypeScript**: Tipagem rigorosa de todos os contratos da API, eliminando o uso de `any` e garantindo segurança.
-- **Vite**: Build tool de última geração para um ciclo de desenvolvimento ultra-rápido.
-
-### Mobile Native
-- **Capacitor 8**: Engine cross-platform para execução de código Web em ambiente nativo Android.
-- **Native Plugins**: Uso estratégico de `@capacitor/camera`, `@capawesome/capacitor-file-picker` e `Toast`.
-
-### UI & Styling
-- **Tailwind CSS 4**: Estilização utilitária de alta performance e customização total.
-- **Shadcn/UI**: Componentes acessíveis, modernos e seguindo as melhores práticas de UX.
-- **Lucide React**: Biblioteca de ícones leves e consistentes.
-
-### Data & Networking
-- **Axios**: Cliente HTTP robusto com interceptors para injeção automática de `X-API-Key`.
-- **Recharts**: Visualização de dados financeiros complexos de forma intuitiva e interativa.
+- **React 19, TypeScript e Vite 8**
+- **Tailwind CSS 4** para estilo e tokens
+- **React Aria Components** para campos, seleção, janelas e envio de arquivos acessíveis
+- **Nivo** para os gráficos
+- **Motion** e **NumberFlow** para animação
+- **TanStack Query** e **Axios** para os dados da API
+- **React Hook Form** e **Zod** para formulários
+- **Phosphor Icons**, **Sonner** e fontes Gabarito e Atkinson Hyperlegible Next
+- **Capacitor 8** para Android e câmera
+- **Vitest** e **Testing Library** para testes, com GitHub Actions
 
 ---
 
@@ -76,7 +62,7 @@ O **Portal da Transparência Mobile** é um aplicativo administrativo robusto pr
 ## ⚙️ Instalação e Configuração
 
 ### Pré-requisitos
-- **Node.js** (v18 ou superior)
+- **Node.js** (v22.22 ou superior)
 - **Android Studio** (para emulação Android)
 
 ### 1. Preparação do Ambiente
@@ -89,10 +75,9 @@ npm i
 ```
 
 ### 2. Variáveis de Ambiente
-Crie um arquivo `.env` baseado no `.env.example`:
+Crie um arquivo `.env` baseado no `.env.example`, apontando para a API:
 ```env
-VITE_API_URL=https://avaliacaoapi.ext.topsolutionsrn.com.br/api
-VITE_API_KEY=chave-de-api
+VITE_API_URL=http://localhost:8000/api
 ```
 
 ---
@@ -161,18 +146,26 @@ npx cap run android
 
 ---
 
+## 🧪 Testes
+
+Em `portal-transparencia/`, rode `npm run lint`, `npm test` e `npm run build`. As mesmas verificações rodam no GitHub Actions a cada push.
+
+Para continuar o desenvolvimento, comece pelo guia em [AGENTS.md](AGENTS.md).
+
+---
+
 ## 📂 Estrutura de Diretórios
 
 | Diretório | Responsabilidade |
 | :--- | :--- |
-| `src/services` | Camada de rede, interceptors Axios e contratos de API. |
-| `src/components` | Componentes de UI desenvolvidos por mim e nativos da lib Shadcn/UI. |
-| `src/views` | Organização das telas principais e fluxo de navegação. |
-| `src/types` | Centralização de interfaces, props e tipos globais TypeScript. |
-| `src/hooks` | Custom Hooks reutilizáveis na aplicação (não engloba hooks específicos atrelados a um único componente). |
-| `src/utils` | Funções auxiliares e formatadores genéricos. |
-| `src/lib` | Configuração e inicialização de biblioteca de terceiros. |
-| `src/context` | Gerenciamento de estado global via Context API (ex: `ThemeContext`). |
+| `src/views` | Uma tela por rota. |
+| `src/components` | Peças do portal: painel, listas, gráficos, formulários e estrutura da página. |
+| `src/components/ui` | Botões, campos, janelas e estados, feitos sobre React Aria Components. |
+| `src/lib` | Regras sem interface: somas, filtros, CPF/CNPJ, formatos e identidade dos azulejos. |
+| `src/hooks` | Dados da API, sessão, tema e título da página. |
+| `src/services` | Cliente Axios, token e rotas da API. |
+| `src/types` | Contratos da API. |
+| `src/test` | API falsa e apoio aos testes. |
 
 ---
 
