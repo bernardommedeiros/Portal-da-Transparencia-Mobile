@@ -49,6 +49,7 @@ Para ver o app sem a API, use `npm run demo`: dados fictícios em memória, qual
 3. Junte em `homologacao` com `git merge --no-ff`.
 4. Quando `homologacao` estiver testada por inteiro, junte em `dev`.
 5. **Não leve nada para a `main`** sem pedido de Bernardo. Ela guarda a versão original do desafio.
+6. **Não altere nem apague `backup/versao-original`.** Ela aponta para a `main` de 30/12/2026 e preserva a versão original para quando a nova chegar à `main`.
 
 Bernardo pediu commits sem abrir pull request.
 
@@ -102,4 +103,5 @@ Bernardo pediu commits sem abrir pull request.
 - Testar em um aparelho Android de verdade, com o roteiro do README. O APK de desenvolvimento já compila a partir de um clone limpo.
 - Conferir no aparelho o envio de comprovante pela câmera. Os testes cobrem o envio, a desistência e a falha, com a câmera simulada.
 - Conferir no aparelho o que só foi testado com os plugins simulados: abrir PDF e imagem no leitor do aparelho, compartilhar, e o botão voltar (fecha janela, volta de tela, minimiza).
+- Criar as telas de troca de senha e de histórico de alterações. A API já oferece as duas (`PUT /me/senha` e `GET /auditoria`).
 - Publicar a API. Sem ela, a versão publicada não tem dados. Bernardo disse que não há urgência.

@@ -49,7 +49,35 @@ Tema claro e escuro, navegação por teclado e respeito a "reduzir movimento". A
 
 ---
 
+## 🚀 Rodar app e API no computador
+
+A versão atual está na branch `dev` dos dois repositórios. A `main` ainda guarda a versão original.
+
+**1. API**, em um terminal, com o Docker aberto:
+```bash
+git clone -b dev https://github.com/bernardommedeiros/Portal-da-Transparencia-API.git
+cd Portal-da-Transparencia-API
+docker compose up --build
+```
+Espere aparecer `Server running`. A senha do usuário `gestor@example.com` é mostrada nesse mesmo terminal, só na primeira vez. Para rodar sem Docker, siga o [README da API](https://github.com/bernardommedeiros/Portal-da-Transparencia-API/tree/dev#como-rodar).
+
+**2. App**, em outro terminal:
+```bash
+git clone -b dev https://github.com/bernardommedeiros/Portal-da-Transparencia-Mobile.git
+cd Portal-da-Transparencia-Mobile/portal-transparencia
+npm ci
+cp .env.example .env
+npm run dev
+```
+Abra `http://localhost:5173`.
+
+Se você já tem os repositórios clonados, use `git fetch`, `git switch dev` e `git pull` no lugar do `git clone`. Se já tem um `.env` antigo no app, substitua-o pelo `.env.example`.
+
+---
+
 ## 🌐 Acessos públicos
+
+O site e o APK abaixo ainda são da versão original.
 
 ### 🌎 Domínio na Web
 - https://portal-da-transparencia-mobile.vercel.app
@@ -71,7 +99,7 @@ Tema claro e escuro, navegação por teclado e respeito a "reduzir movimento". A
 cd portal-transparencia
 
 # Instale as dependências com NPM
-npm i
+npm ci
 ```
 
 ### 2. Variáveis de Ambiente
@@ -182,6 +210,12 @@ Para continuar o desenvolvimento, comece pelo guia em [AGENTS.md](AGENTS.md).
 | `src/demo` | API em memória e dados fictícios do modo de demonstração. |
 | `src/types` | Contratos da API. |
 | `src/test` | API falsa e apoio aos testes. |
+
+---
+
+## 🗂️ Versão original
+
+O projeto como era antes da reformulação, só com o app, está guardado na branch [`backup/versao-original`](https://github.com/bernardommedeiros/Portal-da-Transparencia-Mobile/tree/backup/versao-original).
 
 ---
 
