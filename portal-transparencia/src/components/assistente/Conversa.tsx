@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 const LIMITE = 500
 
 const INICIAIS = [
-  'Qual órgão mais gastou este ano?',
+  'Qual órgão mais gastou nos últimos 12 meses?',
   'Quais foram as 5 maiores despesas?',
   'Quem mais recebeu dinheiro público?',
   'Como foram os gastos mês a mês?',

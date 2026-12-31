@@ -1,231 +1,300 @@
 import { agrupar, somar } from '@/lib/analise'
 import { filtrarDespesas, ordenarDespesas } from '@/lib/filtros'
 import { chaveMes, moeda, nomeMes, plural, porcento, semAcento } from '@/lib/formato'
-import type { Despesa, Orgao } from '@/types/api.types'
-import type { Contexto, LadoDaComparacao, Pergunta, Quem, Resposta } from '@/types/assistente.types'
+import type { Despesa } from '@/types/api.types'
+import type { Contexto, LadoDaComparacao, Pergunta, Quem, Recorte, Resposta } from '@/types/assistente.types'
 
 /**
  * Assistente da demonstração. Não há IA aqui: regras simples reconhecem as perguntas mais comuns, e as contas
- * são feitas sobre os dados em memória. Serve para testar a conversa sem API, no mesmo contrato dela.
+ * são feitas sobre os dados em memória. Cada regra risca do texto o que entendeu; se sobrar palavra, a resposta
+ * diz o que não entendeu, em vez de mostrar um número que ignora parte da pergunta.
  */
 
-const MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
-const ASSUNTOS = ['merenda', 'medicamento', 'transporte', 'limpeza', 'recapeamento', 'vigilancia', 'computador', 'veiculo', 'escolar', 'evento', 'camera', 'praca', 'muda', 'cesta', 'reforma', 'hospitalar']
-const GENERICAS = ['secretaria', 'publica', 'publico', 'servicos', 'ltda', 'de', 'do', 'da', 'e', 'me', 's.a.', 'social', 'meio', 'ponto', 'certo', 'azul', 'mais', 'vivo', 'aberto', 'segura', 'transportes', 'distribuidora', 'informatica', 'alimentos', 'terra']
-const FORA = /receitas? (publica|do|da|de)|arrecad|licita|contrato|salario|servidor|folha de pag|empenh|liquidad|bolo|futebol|tempo hoje|piada|presidente|eleic/
-const ESCRITA = /\b(apag|delet|exclu|cadastr|edit|alter|registr)\w*/
+type Periodo = Required<Pick<Recorte, 'de' | 'ate'>>
+
+const MESES = 'janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro'.split(' ')
+const MES = `(${MESES.join('|')})(?: de| do)?(?: (20\\d\\d))?`
+/** Palavras de nome próprio que também aparecem em qualquer pergunta. */
+const GENERICAS = 'secretaria publica servicos ltda social meio ponto certo mais azul vivo aberto'.split(' ')
+const FORA = /receitas? (publica|do|da|de)|arrecad|licita|contrato|salario|folha de pag|empenh|liquidad|futebol|piada|eleic/
+const ESCRITA = /\b(apag|delet|exclu|cadastr|edit|alter|registre|crie)\w*/
+/** O que pode sobrar sem mudar o sentido. */
+const COMUNS = new Set(`a o as os um uma uns de do da dos das em no na nos nas e ou com por para pra pelo pela ao aos que se foi foram e sao ser esta estao tem teve
+  qual quais quanto quanta quantos quantas quem como onde me mostre mostrar liste ver veja quero saber diga voce pode favor sobre todo toda todos todas tudo ja la
+  gasto gastos gastou gastaram gastar gasta despesa despesas compra compras valor valores total totais dinheiro publico publica publicos reais custou custo soma somou
+  recebeu receberam recebe receber pago pagos pagou pagamento foi portal registrado registrada registrados registradas periodo inteiro geral entre cada houve`.split(/\s+/))
 
 export const SUGESTOES = [
-  'Qual órgão mais gastou este ano?',
+  'Qual órgão mais gastou nos últimos 12 meses?',
   'Quais foram as 5 maiores despesas?',
   'Quem mais recebeu dinheiro público?',
   'Como foram os gastos mês a mês?',
 ]
 
-const anoMes = (ano: number, mes: number) => `${ano}-${String(mes).padStart(2, '0')}`
+const anoMes = (ano: number, mes: number) => chaveMes(new Date(ano, mes - 1, 1))
 
-function periodoDe(texto: string, hoje: Date): Pick<Contexto, 'de' | 'ate'> | undefined {
-  const ano = hoje.getFullYear()
-  const atual = chaveMes(hoje)
-  const anterior = chaveMes(new Date(ano, hoje.getMonth() - 1, 1))
-  const escrito = Number(texto.match(/\b(20\d\d)\b/)?.[1]) || undefined
-  const mes = MESES.findIndex((m) => new RegExp(`\\b${m}\\b`).test(texto)) + 1
-  if (mes) {
-    // Sem ano, vale a última vez em que esse mês aconteceu.
-    const chave = anoMes(escrito ?? (mes > hoje.getMonth() + 1 ? ano - 1 : ano), mes)
-    return { de: chave, ate: chave }
+/** Lê e risca trechos do texto. */
+class Leitor {
+  texto: string
+  constructor(texto: string) { this.texto = ` ${texto.replace(/[?!;:"“”()]/g, ' ').replace(/[.,](?=\s|$)/g, ' ').replace(/\s+/g, ' ')} ` }
+  tirar(padrao: RegExp) {
+    const achado = this.texto.match(padrao)
+    if (achado) this.texto = this.texto.replace(achado[0], ' ')
+    return achado
   }
-  if (/mes passado|ultimo mes/.test(texto)) return { de: anterior, ate: anterior }
-  if (/(este|nesse|neste|esse) mes/.test(texto)) return { de: atual, ate: atual }
-  if (/ano passado/.test(texto)) return { de: anoMes(ano - 1, 1), ate: anoMes(ano - 1, 12) }
-  const quantos = Number(texto.match(/ultimos (\d+) meses/)?.[1])
-  if (quantos) return { de: chaveMes(new Date(ano, hoje.getMonth() - Math.min(quantos, 36) + 1, 1)), ate: atual }
-  if (escrito || /(este|neste|esse|nesse) ano/.test(texto)) return { de: anoMes(escrito ?? ano, 1), ate: anoMes(escrito ?? ano, 12) }
-  return undefined
 }
 
-function nomePeriodo({ de, ate }: Pick<Contexto, 'de' | 'ate'>) {
+function lerPeriodos(l: Leitor, hoje: Date): Periodo[] {
+  const ano = hoje.getFullYear()
+  const mesAtual = hoje.getMonth() + 1
+  const achados: Periodo[] = []
+  // Sem ano, vale a última vez em que esse mês aconteceu.
+  const chave = (nome: string, escrito?: string) => {
+    const mes = MESES.indexOf(nome) + 1
+    return anoMes(Number(escrito) || (mes > mesAtual ? ano - 1 : ano), mes)
+  }
+  const regras: [RegExp, (m: RegExpMatchArray) => Periodo][] = [
+    [new RegExp(`\\b(?:entre|de|desde) ${MES} (?:e|a|ate) ${MES}\\b`), (m) => {
+      const ate = chave(m[3], m[4])
+      const de = chave(m[1], m[2] ?? ate.slice(0, 4))
+      return { de: de > ate ? anoMes(Number(ate.slice(0, 4)) - 1, MESES.indexOf(m[1]) + 1) : de, ate }
+    }],
+    [new RegExp(`\\b(?:desde|a partir de) ${MES}\\b`), (m) => ({ de: chave(m[1], m[2]), ate: anoMes(ano, mesAtual) })],
+    [/\b(primeiro|segundo) semestre(?: de| do)?(?: (20\d\d))?\b/, (m) => {
+      const inicio = m[1] === 'primeiro' ? 1 : 7
+      return { de: anoMes(Number(m[2]) || ano, inicio), ate: anoMes(Number(m[2]) || ano, inicio + 5) }
+    }],
+    [/\bultimos (\d{1,2}) meses\b/, (m) => ({ de: anoMes(ano, mesAtual - Math.max(1, Number(m[1])) + 1), ate: anoMes(ano, mesAtual) })],
+    [/\b(mes passado|ultimo mes)\b/, () => ({ de: anoMes(ano, mesAtual - 1), ate: anoMes(ano, mesAtual - 1) })],
+    [/\b(neste|este|nesse|esse|no) mes( atual)?\b/, () => ({ de: anoMes(ano, mesAtual), ate: anoMes(ano, mesAtual) })],
+    [/\bano passado\b/, () => ({ de: anoMes(ano - 1, 1), ate: anoMes(ano - 1, 12) })],
+    [/\b(neste|este|nesse|esse) ano\b/, () => ({ de: anoMes(ano, 1), ate: anoMes(ano, 12) })],
+    [/\b(0?[1-9]|1[0-2])\/(20\d\d)\b/, (m) => ({ de: anoMes(Number(m[2]), Number(m[1])), ate: anoMes(Number(m[2]), Number(m[1])) })],
+    [new RegExp(`\\b${MES}\\b`), (m) => ({ de: chave(m[1], m[2]), ate: chave(m[1], m[2]) })],
+    [/\b(20\d\d)\b/, (m) => ({ de: anoMes(Number(m[1]), 1), ate: anoMes(Number(m[1]), 12) })],
+  ]
+  for (const [padrao, ler] of regras) {
+    for (let m = l.tirar(padrao); m && achados.length < 3; m = l.tirar(padrao)) achados.push(ler(m))
+  }
+  return achados
+}
+
+function lerValores(l: Leitor): Pick<Recorte, 'min' | 'max'> {
+  const numero = '(?:de )?(?:r\\$ ?)?(\\d[\\d.]*(?:,\\d+)?)(?: (mil|milhao|milhoes))?(?: reais)?(?= |$)'
+  const ler = (m: RegExpMatchArray | null, i = 1) =>
+    (m ? Number(m[i].replaceAll('.', '').replace(',', '.')) * (m[i + 1] === 'mil' ? 1e3 : m[i + 1] ? 1e6 : 1) : undefined)
+  const min = ler(l.tirar(new RegExp(`\\b(?:acima|mais|maior(?:es)?(?: que)?|passa(?:m|ram)?|a partir) ${numero}`)))
+  const max = ler(l.tirar(new RegExp(`\\b(?:abaixo|menos|menor(?:es)?(?: que)?|ate) ${numero}`)))
+  return { ...(min !== undefined ? { min } : {}), ...(max !== undefined ? { max } : {}) }
+}
+
+function nomePeriodo({ de, ate }: Recorte) {
   if (!de || !ate) return 'todo o período registrado'
   if (de === ate) return nomeMes(de).toLowerCase()
   if (de.endsWith('-01') && ate === `${de.slice(0, 4)}-12`) return de.slice(0, 4)
   return `${nomeMes(de).toLowerCase()} a ${nomeMes(ate).toLowerCase()}`
 }
 
-const emPeriodo = (c: Contexto) => (c.de ? (c.de === c.ate || /^\d{4}$/.test(nomePeriodo(c)) ? `Em ${nomePeriodo(c)}` : `De ${nomePeriodo(c)}`) : 'Em todo o período registrado')
+const emPeriodo = (r: Recorte) => (!r.de ? 'Em todo o período registrado' : `${/ a /.test(nomePeriodo(r)) ? 'De' : 'Em'} ${nomePeriodo(r)}`)
 
-function numeroDe(texto: string) {
-  const achado = texto.match(/(?:acima|mais|maior(?:es)?|passa\w*|a partir)[^\d]{0,14}(\d[\d.]*)(?:,\d+)?\s*(mil|milh)?/)
-  if (!achado) return undefined
-  return Number(achado[1].replaceAll('.', '')) * (achado[2] === 'mil' ? 1e3 : achado[2] ? 1e6 : 1)
-}
-
-const enderecoDe = (c: Contexto, ordem?: string) => {
+function enderecoDe(r: Recorte, ordem?: string) {
   const p = new URLSearchParams()
-  if (c.orgao_id) p.set('orgao', String(c.orgao_id))
-  if (c.fornecedor_id) p.set('fornecedor', String(c.fornecedor_id))
-  if (c.de && c.de === c.ate) p.set('mes', c.de)
-  else if (c.de && c.ate) { p.set('de', c.de); p.set('ate', c.ate) }
-  if (c.busca) p.set('busca', c.busca)
-  if (c.min) p.set('min', String(c.min))
-  if (c.comprovante) p.set('comprovante', c.comprovante)
+  if (r.orgao_id) p.set('orgao', String(r.orgao_id))
+  if (r.fornecedor_id) p.set('fornecedor', String(r.fornecedor_id))
+  if (r.de && r.de === r.ate) p.set('mes', r.de)
+  else if (r.de && r.ate) { p.set('de', r.de); p.set('ate', r.ate) }
+  if (r.busca) p.set('busca', r.busca)
+  if (r.min !== undefined) p.set('min', String(r.min))
+  if (r.max !== undefined) p.set('max', String(r.max))
+  if (r.comprovante) p.set('comprovante', r.comprovante)
   if (ordem) p.set('ordem', ordem)
-  const texto = p.toString()
-  return texto ? `/despesas?${texto}` : '/despesas'
+  return p.size ? `/despesas?${p}` : '/despesas'
 }
+
+const semDados = (texto: string, sugestoes = SUGESTOES.slice(0, 3)): Resposta => ({ texto, recorte: [], sugestoes })
 
 export function responder({ pergunta, contexto }: Pergunta, despesas: Despesa[], hoje = new Date()): Resposta {
   const texto = semAcento(pergunta)
   // A mesma busca da tela Despesas, para o link sempre mostrar o que a resposta contou.
-  const buscar = (c: Contexto) => filtrarDespesas(despesas, new URLSearchParams(enderecoDe(c).split('?')[1]))
-  const quem = (tipo: Quem['tipo'], x: Orgao | Despesa['fornecedor']): Quem =>
-    ({ tipo, id: x.id, nome: x.name, ...('cor' in x && { cor: x.cor, motivo: x.motivo }) })
-
-  const citados = (tipo: Quem['tipo']) => {
-    const todos = [...new Map(despesas.map((d) => [d[tipo].id, d[tipo]])).values()]
-    return todos.filter((x) => semAcento(x.name).split(/\s+/).some((p) => p.length > 3 && !GENERICAS.includes(p) && new RegExp(`\\b${p}\\b`).test(texto)))
-  }
-
-  if (ESCRITA.test(texto) && !/registrad/.test(texto)) {
-    return { texto: 'Eu só consulto: não consigo criar, mudar nem apagar nada no portal. Posso mostrar os gastos que estão registrados.', recorte: [], sugestoes: SUGESTOES.slice(0, 3) }
-  }
-  if (FORA.test(texto)) {
-    return { texto: 'Isso não está no portal. Aqui há só despesas: quem gastou, quem recebeu, quanto, quando e com qual comprovante. Não há receitas, licitações, contratos nem salários.', recorte: [], sugestoes: SUGESTOES.slice(0, 3) }
-  }
+  const buscar = (r: Recorte) => filtrarDespesas(despesas, new URLSearchParams(enderecoDe(r).split('?')[1]))
+  const quem = (tipo: Quem['tipo'], x: Despesa['orgao'] | Despesa['fornecedor']): Quem =>
+    ({ tipo, id: x.id, nome: x.name, ...('cor' in x ? { cor: x.cor, motivo: x.motivo } : {}) })
 
   if (/\[(cpf|e-mail|telefone) retirado\]/.test(texto)) {
-    return { texto: 'Não procuro pessoas por CPF, e-mail ou telefone. Para achar quem recebeu, pergunte pelo nome ou pelo CNPJ da empresa.', recorte: [], sugestoes: SUGESTOES.slice(1, 3) }
+    return semDados('Não procuro pessoas por CPF, e-mail ou telefone. Para achar quem recebeu, pergunte pelo nome da empresa.', SUGESTOES.slice(1, 3))
   }
+  if (ESCRITA.test(texto)) return semDados('Eu só consulto: não consigo criar, mudar nem apagar nada no portal. Posso mostrar os gastos que estão registrados.')
+  if (FORA.test(texto)) return semDados('Isso não está no portal. Aqui há só despesas: quem gastou, quem recebeu, quanto, quando e com qual comprovante. Não há receitas, licitações, contratos nem salários.')
 
+  const l = new Leitor(texto)
+  const continua = !!l.tirar(/^ e /)
+  const valores = lerValores(l)
+  const quantas = Number(l.tirar(/\b(\d{1,2})(?= (maiores|menores)\b)/)?.[1]) || undefined
+  const periodos = lerPeriodos(l, hoje)
+  const semPeriodo = !!l.tirar(/\b(todo o periodo|desde o comeco|desde o inicio)\b/)
+  const comprovante = l.tirar(/\bsem (o |a )?(comprovante|nota fiscal|nota|recibo)s?\b/) ? 'nao' as const
+    : l.tirar(/\b(com|tem|possuem) (o |a )?(comprovante|nota fiscal|nota|recibo)s?\b/) ? 'sim' as const : undefined
+
+  // A descrição vem antes dos nomes: "transporte escolar" é um gasto, e não a empresa Rota Segura Transportes.
+  const descricoes = [...new Set(despesas.map((d) => semAcento(d.descricao)))]
+  const radical = (p: string) => p.replace(/(oes|ao|s)$/, '')
+  const citados = (tipo: Quem['tipo']) => [...new Map(despesas.map((d) => [d[tipo].id, d[tipo]])).values()].filter((x) => {
+    const partes = semAcento(x.name).split(/\s+/).filter((p) => p.length > 3 && !GENERICAS.includes(p))
+    const ditas = partes.filter((p) => l.texto.includes(` ${p} `))
+    // Fornecedor é reconhecido pela primeira palavra do nome; as outras costumam ser o ramo dele.
+    return tipo === 'orgao' ? ditas.length > 0 : l.texto.includes(` ${semAcento(x.name).split(' ')[0]} `)
+  })
   const orgaos = citados('orgao')
   const fornecedores = citados('fornecedor')
-  const periodo = periodoDe(texto, hoje)
-  const assunto = ASSUNTOS.find((a) => texto.includes(a))
-  const min = numeroDe(texto)
-  const semComprovante = /sem (o )?(comprovante|nota|recibo)/.test(texto)
+  for (const x of [...orgaos, ...fornecedores]) for (const p of semAcento(x.name).split(/\s+/)) l.tirar(new RegExp(` ${p.replaceAll('.', '\\.')}(?= )`))
 
-  let c: Contexto = {
-    assunto: 'total',
-    ...periodo,
-    ...(orgaos[0] ? { orgao_id: orgaos[0].id } : {}),
-    ...(fornecedores[0] && !orgaos[0] ? { fornecedor_id: fornecedores[0].id } : {}),
-    ...(assunto && !orgaos[0] && !fornecedores[0] ? { busca: assunto } : {}),
-    ...(min !== undefined && { min }),
-    ...(semComprovante && { comprovante: 'nao' as const }),
+  const mesAMes = !!l.tirar(/\b(mes a mes|por mes|cada mes|(qual|que|quais) (foi o |foram os )?mes(es)?)\b/)
+  const comparar = !!l.tirar(/\b(compar\w*|versus|(mais|menos)( \w+)* (do )?que)\b/)
+  const menos = !!l.tirar(/\b(menos|menor(es)?)\b/)
+  const maiores = !!l.tirar(/\b(maior(es)?)\b/) || quantas !== undefined || /\bmenor(es)?\b/.test(texto)
+  l.tirar(/\bmais\b/)
+  const empresa = !!l.tirar(/\b(empresas?|fornecedor(es)?|prestador(es)?|para quem)\b/)
+  const orgaoDito = !!l.tirar(/\b(orgaos?|secretarias?|pastas?)\b/)
+  const recebeu = /\b(recebeu|receberam|recebe|receber)\b/.test(texto)
+  const listar = /\b(quais|liste|mostre)\b/.test(texto)
+
+  const sobras = l.texto.split(' ').filter((p) => p && !COMUNS.has(p))
+  const busca = sobras.length > 0 && sobras.every((p) => p.length > 3 && descricoes.some((d) => d.split(' ').some((x) => x.startsWith(radical(p))))) ? sobras.map(radical).join(' ') : undefined
+  if (sobras.length > 0 && !busca) {
+    return semDados(`Não entendi “${sobras.slice(0, 4).join(' ')}”. Esta demonstração usa respostas preparadas, sem IA, e conhece totais, maiores despesas, órgãos, fornecedores e meses.`, SUGESTOES)
   }
 
-  const porFornecedor = /empresa|fornecedor|receb|para quem/.test(texto)
-  const porOrgao = /orgao|secretaria|quem (mais |menos )?gast|pasta/.test(texto)
-  const compara = /compar|gastou mais (que|do que)|versus| ou /.test(texto) || orgaos.length > 1
-  let entendeu = true
-  if (compara && (orgaos.length > 1 || periodo)) c.assunto = 'comparacao'
-  else if (/mes a mes|por mes|cada mes|qual (foi o )?mes|que mes/.test(texto)) c.assunto = 'meses'
-  else if (semComprovante || min || /(maior|menor)\w* (despesa|gasto|compra)|quais (foram )?(as |os )?(despesas|gastos|compras)|liste|mostre/.test(texto)) c.assunto = 'despesas'
-  else if ((porFornecedor && !fornecedores[0]) || (porOrgao && !orgaos[0])) {
-    c.assunto = 'ranking'
-    c.por = porFornecedor ? 'fornecedor' : 'orgao'
-  } else if (!/quanto|total|gast|valor|custo/.test(texto)) entendeu = false
-
-  // "E em maio?", "e a Educação?": o que não foi dito agora vem da pergunta anterior.
-  if (contexto && (/^e\b/.test(texto) || !entendeu) && (periodo || orgaos[0] || fornecedores[0] || assunto)) {
-    c = { ...contexto, ...c, assunto: contexto.assunto === 'comparacao' ? 'total' : contexto.assunto }
-    entendeu = true
+  const dito: Recorte = {
+    ...(orgaos[0] ? { orgao_id: orgaos[0].id } : {}), ...(fornecedores[0] ? { fornecedor_id: fornecedores[0].id } : {}),
+    ...periodos[0], ...(busca ? { busca } : {}), ...valores, ...(comprovante ? { comprovante } : {}),
   }
-  if (!entendeu && !orgaos[0] && !fornecedores[0] && !assunto) {
+  const temAlgo = Object.keys(dito).length > 0 || semPeriodo
+  const pedeRanking = (empresa || orgaoDito || /\bquem\b/.test(texto)) && !(orgaos[0] && !recebeu && !empresa) && !fornecedores[0]
+
+  let assunto: Contexto['assunto'] | undefined
+  if (comparar || orgaos.length > 1 || fornecedores.length > 1 || periodos.length > 1) assunto = 'comparacao'
+  else if (mesAMes) assunto = 'meses'
+  else if (pedeRanking) assunto = 'ranking'
+  else if (maiores || comprovante || valores.min !== undefined || valores.max !== undefined || (listar && !continua)) assunto = 'despesas'
+  else if (/\b(quanto|total|gast\w+|recebeu|valor|custo\w*)\b/.test(texto) || (busca && !continua)) assunto = 'total'
+  let por: 'orgao' | 'fornecedor' = empresa || recebeu ? 'fornecedor' : 'orgao'
+  let recortes: Recorte[] = [dito]
+
+  if (assunto === 'comparacao') {
+    if (orgaos.length > 1) recortes = orgaos.slice(0, 2).map((o) => ({ ...dito, orgao_id: o.id }))
+    else if (fornecedores.length > 1) recortes = fornecedores.slice(0, 2).map((f) => ({ ...dito, fornecedor_id: f.id }))
+    else if (periodos.length === 2) recortes = periodos.map((p) => ({ ...dito, ...p }))
+    else if (periodos.length === 1 && /mes passado|ano passado/.test(texto)) {
+      const anual = /ano passado/.test(texto)
+      const [ano, mes] = [hoje.getFullYear(), hoje.getMonth() + 1]
+      recortes = [{ ...dito, de: anoMes(ano, anual ? 1 : mes), ate: anoMes(ano, anual ? 12 : mes) }, dito]
+    } else return semDados('Diga o que comparar: dois órgãos, duas empresas ou dois períodos.', ['Compare Saúde e Educação', 'Este mês gastou mais que o mês passado?'])
+  } else if (contexto && temAlgo && (continua || !assunto)) {
+    // "E em maio?", "e a Educação?": o que não foi dito agora vem da pergunta anterior.
+    assunto = contexto.assunto
+    por = contexto.por ?? por
+    recortes = contexto.recortes.map((r) => {
+      const novo = { ...r, ...dito }
+      if (semPeriodo) { delete novo.de; delete novo.ate }
+      return novo
+    })
+    // Citar um dos nomes de um ranking, ou só um lado da comparação, é perguntar por ele.
+    if ((assunto === 'ranking' && dito[`${por}_id`]) || (assunto === 'comparacao' && new Set(recortes.map((r) => enderecoDe(r))).size < 2)) {
+      assunto = 'total'
+      recortes = [recortes[0]]
+    }
+  }
+  if (!assunto) return semDados('Não entendi a pergunta. Esta demonstração usa respostas preparadas, sem IA, e conhece totais, maiores despesas, órgãos, fornecedores e meses.', SUGESTOES)
+
+  const r = recortes[0]
+  const novo: Contexto = { assunto, ...(assunto === 'ranking' ? { por } : {}), recortes }
+  const nomeDoOrgao = (id?: number) => despesas.find((d) => d.orgao_id === id)?.orgao.name
+  const nomeDoFornecedor = (id?: number) => despesas.find((d) => d.fornecedor_id === id)?.fornecedor.name
+  const descrever = (x: Recorte) => [
+    nomeDoOrgao(x.orgao_id), nomeDoFornecedor(x.fornecedor_id), x.busca && `busca por “${x.busca}”`,
+    x.min !== undefined && `a partir de ${moeda(x.min)}`, x.max !== undefined && `até ${moeda(x.max)}`,
+    x.comprovante && `${x.comprovante === 'sim' ? 'com' : 'sem'} comprovante`, nomePeriodo(x),
+  ].filter((p): p is string => !!p)
+  const recorte = descrever(r)
+
+  if (assunto === 'comparacao') {
+    const nomes = recortes.map((x, i) => descrever(x).filter((p) => !descrever(recortes[1 - i]).includes(p)).join(', '))
+    const lados = recortes.map((x, i): LadoDaComparacao => {
+      const itens = buscar(x)
+      const dono = orgaos.length > 1 || (contexto && recortes[0].orgao_id !== recortes[1].orgao_id) ? despesas.find((d) => d.orgao_id === x.orgao_id)?.orgao : undefined
+      return { nome: nomes[i].charAt(0).toUpperCase() + nomes[i].slice(1), quem: dono && quem('orgao', dono), total: somar(itens), quantidade: itens.length, rota: enderecoDe(x, 'maior') }
+    }) as [LadoDaComparacao, LadoDaComparacao]
+    const [a, b] = [...lados].sort((x, y) => y.total - x.total)
+    const diferenca = Math.round((a.total - b.total) * 100) / 100
     return {
-      texto: 'Não entendi a pergunta. Esta demonstração usa respostas preparadas, sem IA, e conhece perguntas sobre totais, maiores despesas, órgãos, fornecedores e meses.',
-      recorte: [], sugestoes: SUGESTOES,
+      texto: diferenca === 0 ? `Os dois lados têm o mesmo total: ${moeda(a.total)}.`
+        : `${a.nome} tem o maior total: ${moeda(diferenca)} a mais que ${b.nome.replace(/^\p{Lu}(?=\p{Ll}+ de 20)/u, (x) => x.toLowerCase())}${b.total ? `, ou ${porcento(diferenca / b.total)} acima` : ''}.`,
+      recorte: recorte.filter((p) => descrever(recortes[1]).includes(p)).concat(recorte.length === 1 ? 'todos os órgãos' : []),
+      quadro: { tipo: 'comparacao', lados }, sugestoes: SUGESTOES.slice(2), contexto: novo,
     }
   }
 
-  const orgao = despesas.find((d) => d.orgao_id === c.orgao_id)?.orgao
-  const fornecedor = despesas.find((d) => d.fornecedor_id === c.fornecedor_id)?.fornecedor
-  const recorte = [
-    orgao?.name, fornecedor?.name, c.busca && `busca por “${c.busca}”`, c.min && `a partir de ${moeda(c.min)}`,
-    c.comprovante === 'nao' && 'sem comprovante', nomePeriodo(c),
-  ].filter((x): x is string => !!x)
-
-  const achadas = buscar(c)
+  const achadas = buscar(r)
   const total = somar(achadas)
   if (achadas.length === 0) {
-    return { texto: 'Não há despesas registradas com esses critérios.', recorte, conferir: { rotulo: 'Ver a busca no portal', rota: enderecoDe(c) }, sugestoes: SUGESTOES.slice(0, 2), contexto: c }
+    return { texto: 'Não há despesas registradas com esses critérios.', recorte, conferir: { rotulo: 'Ver a busca no portal', rota: enderecoDe(r) }, sugestoes: SUGESTOES.slice(0, 2), contexto: novo }
   }
-  const conferir = { rotulo: `Conferir ${achadas.length === 1 ? 'a despesa' : `as ${plural(achadas.length, 'despesa', 'despesas')}`}`, rota: enderecoDe(c, 'maior') }
-  const sujeito = orgao ? `a ${orgao.name}` : fornecedor ? `${fornecedor.name}` : undefined
+  const conferir = { rotulo: `Conferir ${achadas.length === 1 ? 'a despesa' : `as ${plural(achadas.length, 'despesa', 'despesas')}`}`, rota: enderecoDe(r, 'maior') }
 
-  if (c.assunto === 'comparacao') {
-    const lado = (l: Contexto, nome: string, q?: Quem): LadoDaComparacao => {
-      const itens = buscar(l)
-      return { nome, quem: q, total: somar(itens), quantidade: itens.length, rota: enderecoDe(l, 'maior') }
-    }
-    const antes = periodo && new Date(Number(periodo.de!.slice(0, 4)), Number(periodo.de!.slice(5)) - 2, 1)
-    const lados: [LadoDaComparacao, LadoDaComparacao] = orgaos.length > 1
-      ? [orgaos[0], orgaos[1]].map((o) => lado({ ...c, orgao_id: o.id }, o.name, quem('orgao', o))) as [LadoDaComparacao, LadoDaComparacao]
-      : [lado(c, nomeMes(c.de!)), lado({ ...c, de: chaveMes(antes!), ate: chaveMes(antes!) }, nomeMes(chaveMes(antes!)))]
-    const [a, b] = [...lados].sort((x, y) => y.total - x.total)
-    return {
-      texto: a.total === b.total ? `${a.nome} e ${b.nome} têm o mesmo total: ${moeda(a.total)}.`
-        : `${a.nome} teve mais gastos: ${moeda(a.total - b.total)} a mais que ${b.nome}${b.total ? `, uma diferença de ${porcento((a.total - b.total) / b.total)}` : ''}.`,
-      recorte: orgaos.length > 1 ? [nomePeriodo(c)] : recorte.slice(0, -1),
-      quadro: { tipo: 'comparacao', lados },
-      sugestoes: ['Quem mais recebeu dinheiro público?', 'Como foram os gastos mês a mês?'],
-      contexto: c,
-    }
-  }
-
-  if (c.assunto === 'ranking') {
-    const por = c.por ?? 'orgao'
-    const grupos = agrupar(achadas, por)
-    const menos = /menos/.test(texto)
-    const itens = grupos.map((g, i) => ({
+  if (assunto === 'ranking') {
+    const itens = agrupar(achadas, por).map((g, i) => ({
       quem: { tipo: por, id: g.id!, nome: g.nome, cor: g.cor, motivo: g.motivo } as Quem,
-      posicao: i + 1, total: g.total, fracao: g.total / total,
-      rota: enderecoDe({ ...c, [`${por}_id`]: g.id }, 'maior'),
+      posicao: i + 1, total: g.total, fracao: g.total / total, rota: enderecoDe({ ...r, [`${por}_id`]: g.id }, 'maior'),
     }))
     const primeiro = menos ? itens.at(-1)! : itens[0]
     return {
-      texto: `${emPeriodo(c)}, ${primeiro.quem.nome} foi quem ${menos ? 'menos' : 'mais'} ${por === 'orgao' ? 'gastou' : 'recebeu'}: ${moeda(primeiro.total)}, ou ${porcento(primeiro.fracao)} do total.`,
-      recorte, quadro: { tipo: 'ranking', itens: (menos ? itens.reverse() : itens).slice(0, 5) },
+      texto: `${emPeriodo(r)}, ${primeiro.quem.nome} foi quem ${menos ? 'menos' : 'mais'} ${por === 'orgao' ? 'gastou' : 'recebeu'}: ${moeda(primeiro.total)}, ou ${porcento(primeiro.fracao)} do total consultado.`,
+      recorte, quadro: { tipo: 'ranking', itens: (menos ? itens.reverse() : itens).slice(0, quantas ?? 5) },
       // As telas de órgãos e fornecedores somam todo o período; com filtro, quem mostra os mesmos números é Despesas.
-      conferir: recorte.length === 1 && !c.de ? { rotulo: por === 'orgao' ? 'Ver todos os órgãos' : 'Ver todos os fornecedores', rota: por === 'orgao' ? '/orgaos' : '/fornecedores' } : conferir,
-      sugestoes: [por === 'orgao' ? 'Quem mais recebeu dinheiro público?' : 'Qual órgão mais gastou este ano?', 'Compare Saúde e Educação'],
-      contexto: c,
+      conferir: Object.keys(r).length === 0 ? { rotulo: por === 'orgao' ? 'Ver todos os órgãos' : 'Ver todos os fornecedores', rota: por === 'orgao' ? '/orgaos' : '/fornecedores' } : conferir,
+      sugestoes: [SUGESTOES[por === 'orgao' ? 2 : 0], 'Compare Saúde e Educação'], contexto: novo,
     }
   }
 
-  if (c.assunto === 'meses') {
-    const meses = [...new Set(achadas.map((d) => chaveMes(d.data_despesa)))].sort().slice(-12)
-      .map((mes) => ({ mes, total: somar(achadas.filter((d) => chaveMes(d.data_despesa) === mes)), rota: enderecoDe({ ...c, de: mes, ate: mes }, 'maior') }))
-    const maior = meses.reduce((m, x) => (x.total > m.total ? x : m))
+  if (assunto === 'meses') {
+    // Do período pedido ou dos últimos doze meses, com os meses sem despesa: o desenho não pode esconder um vazio.
+    const atual = chaveMes(hoje)
+    const ate = r.ate && r.ate < atual ? r.ate : atual
+    const de = r.de ?? anoMes(hoje.getFullYear(), hoje.getMonth() - 10)
+    const chaves: string[] = []
+    for (let [a, m] = ate.split('-').map(Number); chaves.length < 12 && anoMes(a, m) >= de; m--) chaves.unshift(anoMes(a, m))
+    const janela = { ...r, de: chaves[0], ate }
+    const itens = buscar(janela)
+    const meses = chaves.map((mes) => ({ mes, total: somar(buscar({ ...r, de: mes, ate: mes })), rota: enderecoDe({ ...r, de: mes, ate: mes }, 'maior') }))
+    const destaque = meses.reduce((m, x) => ((menos ? x.total < m.total : x.total > m.total) ? x : m))
     return {
-      texto: `${nomeMes(maior.mes)} foi o mês com mais gastos: ${moeda(maior.total)}.`,
-      recorte, quadro: { tipo: 'meses', meses }, conferir,
-      sugestoes: [`Quais foram as maiores despesas de ${nomeMes(maior.mes).toLowerCase()}?`, 'Qual órgão mais gastou este ano?'], contexto: c,
+      texto: `${nomeMes(destaque.mes)} foi o mês com ${menos ? 'menos' : 'mais'} gastos: ${moeda(destaque.total)}.`,
+      recorte: descrever(janela), quadro: { tipo: 'meses', meses },
+      conferir: { rotulo: `Conferir ${itens.length === 1 ? 'a despesa' : `as ${plural(itens.length, 'despesa', 'despesas')}`}`, rota: enderecoDe(janela, 'maior') },
+      sugestoes: [`Quais foram as maiores despesas de ${nomeMes(destaque.mes).toLowerCase()}?`, SUGESTOES[0]], contexto: { ...novo, recortes: [janela] },
     }
   }
 
-  if (c.assunto === 'despesas') {
-    const menores = /menor/.test(texto)
-    const quantas = Math.min(Number(texto.match(/\b(\d{1,2}) (maiores|menores)/)?.[1]) || 5, 10)
-    const itens = ordenarDespesas(achadas, menores ? 'menor' : 'maior').slice(0, quantas)
+  if (assunto === 'despesas') {
+    const ordem = menos ? 'menor' : 'maior'
+    const itens = ordenarDespesas(achadas, ordem).slice(0, Math.min(quantas ?? 5, 10))
     return {
-      texto: `A ${menores ? 'menor' : 'maior'} é de ${moeda(Number(itens[0].valor))}: ${itens[0].descricao}, da ${itens[0].orgao.name}. ${achadas.length === 1 ? 'É a única despesa com esses critérios.' : `Ao todo são ${plural(achadas.length, 'despesa', 'despesas')}, somando ${moeda(total)}.`}`,
+      texto: `A ${ordem} é de ${moeda(Number(itens[0].valor))}: ${itens[0].descricao}, da ${itens[0].orgao.name}. ${achadas.length === 1 ? 'É a única despesa com esses critérios.' : `Ao todo são ${plural(achadas.length, 'despesa', 'despesas')}, somando ${moeda(total)}.`}`,
       recorte,
       quadro: {
         tipo: 'despesas', quantidade: achadas.length, soma: total,
         itens: itens.map((d) => ({ id: d.id, descricao: d.descricao, valor: Number(d.valor), data: d.data_despesa, orgao: quem('orgao', d.orgao), fornecedor: d.fornecedor.name, rota: `/despesas/${d.id}` })),
       },
-      conferir: { ...conferir, rota: enderecoDe(c, menores ? 'menor' : 'maior') },
-      sugestoes: ['Quais despesas estão sem comprovante?', 'Quem mais recebeu dinheiro público?'], contexto: c,
+      conferir: { ...conferir, rota: enderecoDe(r, ordem) }, sugestoes: ['Quais despesas estão sem comprovante?', SUGESTOES[2]], contexto: novo,
     }
   }
 
+  const orgao = nomeDoOrgao(r.orgao_id)
+  const fornecedor = nomeDoFornecedor(r.fornecedor_id)
+  const frase = fornecedor ? `${fornecedor} recebeu ${moeda(total)}${orgao ? ` da ${orgao}` : ''}` : orgao ? `a ${orgao} gastou ${moeda(total)}` : `foram gastos ${moeda(total)}`
   return {
-    texto: `${emPeriodo(c)}, ${sujeito ? `${sujeito} ${fornecedor ? 'recebeu' : 'gastou'}` : 'foram gastos'} ${moeda(total)} em ${plural(achadas.length, 'despesa', 'despesas')}.`,
+    texto: `${emPeriodo(r)}, ${frase} em ${plural(achadas.length, 'despesa', 'despesas')}.`,
     recorte, quadro: { tipo: 'total', total, quantidade: achadas.length, media: total / achadas.length }, conferir,
-    sugestoes: [
-      ...(c.de ? ['E em todo o período?'] : ['E este ano?']),
-      orgao ? 'E a Educação?' : 'Qual órgão mais gastou este ano?',
-    ].filter((s) => !(orgao?.name.includes('Educação') && s.includes('Educação'))),
-    contexto: c,
+    sugestoes: [r.de ? 'E em todo o período?' : 'E nos últimos 3 meses?', orgao && !orgao.includes('Educação') ? 'E a Educação?' : SUGESTOES[0]], contexto: novo,
   }
 }

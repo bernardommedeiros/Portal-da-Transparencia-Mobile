@@ -7,7 +7,7 @@ import { BarraInferior } from '@/components/BarraInferior'
 import { LimiteDeErro } from '@/components/LimiteDeErro'
 import { CarregandoLista } from '@/components/ui/Estados'
 import { botao, popoverCls } from '@/components/ui/estilos'
-import { useAssistente } from '@/hooks/useAssistente'
+import { ID_DO_BOTAO, useAssistente } from '@/hooks/useAssistente'
 import { useBotaoVoltar } from '@/hooks/useBotaoVoltar'
 import { useSessao } from '@/hooks/useSessao'
 import { type PreferenciaTema, useTema } from '@/hooks/useTema'
@@ -140,6 +140,7 @@ function AbrirAssistente() {
   if (!assistente) return null
   return (
     <Button
+      id={ID_DO_BOTAO}
       aria-label="Perguntar ao portal"
       onPress={assistente.abrir}
       className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-controle px-2.5 font-semibold transition-colors hover:bg-lavado pressed:bg-lavado sm:border sm:border-rejunte-forte sm:px-3.5"

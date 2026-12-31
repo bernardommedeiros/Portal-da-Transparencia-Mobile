@@ -25,6 +25,9 @@ export interface Assistente {
   recomecar: () => void
 }
 
+/** Botão do cabeçalho: recebe o foco de volta quando quem abriu a conversa já saiu da tela. */
+export const ID_DO_BOTAO = 'abrir-assistente'
+
 export const AssistenteContext = createContext<Assistente | null>(null)
 
 /** `null` onde o assistente não existe: quem usa deve esconder a entrada dele. */

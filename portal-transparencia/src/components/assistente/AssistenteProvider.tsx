@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
-import { AssistenteContext, type Troca } from '@/hooks/useAssistente'
+import { AssistenteContext, ID_DO_BOTAO, type Troca } from '@/hooks/useAssistente'
 import { esconderDadosPessoais } from '@/lib/dadosPessoais'
 import { DEMONSTRACAO } from '@/lib/demonstracao'
 import { assistenteService, mensagemDoAssistente, semCota } from '@/services/assistente'
@@ -35,7 +35,12 @@ function Provider({ children }: { children: ReactNode }) {
   const valor = useMemo(() => ({
     aberto, trocas, esperando, saiuPorLink, perguntar,
     abrir: () => { setAberto(true); setSaiuPorLink(false) },
-    fechar: (porLink = false) => { setAberto(false); setSaiuPorLink(porLink) },
+    fechar: (porLink = false) => {
+      setAberto(false)
+      setSaiuPorLink(porLink)
+      // Pelo link, o foco vai para a página nova. Sem ele, só falta cobrir o "Voltar à conversa", que já não existe.
+      if (!porLink) setTimeout(() => { if (document.activeElement === document.body) document.getElementById(ID_DO_BOTAO)?.focus() }, 350)
+    },
     dispensarVolta: () => setSaiuPorLink(false),
     recomecar: () => { pedido.current?.abort(); setTrocas([]) },
   }), [aberto, trocas, esperando, saiuPorLink, perguntar])

@@ -4,10 +4,8 @@ import type { Orgao } from '@/types/api.types'
 
 export type Quem = { tipo: 'orgao' | 'fornecedor'; id: number; nome: string } & Pick<Orgao, 'cor' | 'motivo'>
 
-/** O recorte da última resposta. Volta na pergunta seguinte, para "e em maio?" fazer sentido. */
-export interface Contexto {
-  assunto: Quadro['tipo']
-  por?: 'orgao' | 'fornecedor'
+/** Os filtros de uma consulta. Tem os mesmos campos da tela Despesas. */
+export interface Recorte {
   orgao_id?: number
   fornecedor_id?: number
   /** Meses no formato "2026-03". */
@@ -15,7 +13,16 @@ export interface Contexto {
   ate?: string
   busca?: string
   min?: number
+  max?: number
   comprovante?: 'sim' | 'nao'
+}
+
+/** O que a última resposta consultou. Volta na pergunta seguinte, para "e em maio?" fazer sentido. */
+export interface Contexto {
+  assunto: Quadro['tipo']
+  por?: 'orgao' | 'fornecedor'
+  /** Um recorte ou, na comparação, os dois lados. */
+  recortes: Recorte[]
 }
 
 export interface ItemDeRanking {
