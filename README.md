@@ -38,7 +38,7 @@ O **Portal da Transparência** mostra gastos públicos de um jeito que qualquer 
 | :--- | :--- |
 | **Início** | Painel de 100 azulejos em que cada peça vale 1% do gasto, dividido por quem gastou ou quem recebeu, com gastos mês a mês e maiores despesas. |
 | **Gráficos** | Pizza por órgão ou fornecedor, gasto acumulado, diagrama do dinheiro entre órgãos e fornecedores, mapa de calor por mês e faixas de valor, com filtro de período e órgão. |
-| **Despesas** | Busca sem acento, filtros por órgão, fornecedor, mês, valor e comprovante, e ordenação. Tudo fica na URL, então o link pode ser compartilhado. |
+| **Despesas** | Busca sem acento, filtros por órgão, fornecedor, mês, valor e comprovante, e ordenação. Tudo fica na URL, então o link pode ser compartilhado. O resultado pode ser baixado em planilha (CSV). |
 | **Despesa** | Valor, envolvidos, comprovante na própria página e comparação com gastos de mesma descrição. |
 | **Órgãos e Fornecedores** | Ranking por total e uma página para cada um, com a divisão dos gastos. |
 | **Gestão** | Com login: cadastro, edição e exclusão, e envio de comprovante por arquivo ou câmera. Aceita CNPJ alfanumérico. |

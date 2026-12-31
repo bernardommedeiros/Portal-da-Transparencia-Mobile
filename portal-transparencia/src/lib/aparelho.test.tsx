@@ -69,3 +69,10 @@ it('usa o botão voltar para fechar a janela, voltar de tela e só então sair',
   voltar({ canGoBack: false })
   expect(App.minimizeApp).toHaveBeenCalledOnce()
 })
+
+it('entrega a planilha pela folha de compartilhar', async () => {
+  vi.mocked(Filesystem.writeFile).mockResolvedValue({ uri: 'file:///cache/despesas.csv' })
+  const pessoa = abrir('/despesas')
+  await pessoa.click(await screen.findByRole('button', { name: 'Baixar planilha' }))
+  await waitFor(() => expect(Share.share).toHaveBeenCalledWith({ title: expect.stringMatching(/^despesas-.*\.csv$/), files: ['file:///cache/despesas.csv'] }))
+})

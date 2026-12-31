@@ -1,5 +1,6 @@
 import { screen, waitFor } from '@testing-library/react'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
+import * as aparelho from '@/lib/aparelho'
 import { abrir } from '@/test/abrir'
 import { novaDespesa, usarApiFalsa } from '@/test/apiFalsa'
 
@@ -44,4 +45,30 @@ it('abre a lista mesmo com um mês inválido no endereço', async () => {
   abrir('/despesas?mes=abc')
   expect(await screen.findByRole('heading', { level: 1, name: 'Despesas' })).toBeVisible()
   expect(await screen.findByText(/despesas?, somando|^\d+ despesas?$/)).toBeVisible()
+})
+
+it('baixa na planilha tudo o que os filtros acharam, e não só a página aberta', async () => {
+  usarApiFalsa(muitas)
+  const salvar = vi.spyOn(aparelho, 'salvarArquivo').mockResolvedValue()
+  const pessoa = abrir('/despesas?busca=medicamentos&pagina=2')
+  await pessoa.click(await screen.findByRole('button', { name: 'Baixar planilha' }))
+
+  const [arquivo, nome] = salvar.mock.calls[0]
+  expect(nome).toMatch(/^despesas-\d{4}-\d{2}-\d{2}\.csv$/)
+  const texto = await new Promise<string>((pronto) => {
+    // O Blob do jsdom não tem text().
+    const leitor = new FileReader()
+    leitor.onload = () => pronto(String(leitor.result))
+    leitor.readAsText(arquivo)
+  })
+  expect(texto.trim().split('\r\n')).toHaveLength(25)
+  expect(texto).not.toContain('Vigilância patrimonial')
+  salvar.mockRestore()
+})
+
+it('não oferece planilha quando não há resultado', async () => {
+  usarApiFalsa(muitas)
+  abrir('/despesas?busca=nada')
+  await screen.findByText('Nenhuma despesa com esses critérios')
+  expect(screen.queryByRole('button', { name: 'Baixar planilha' })).toBeNull()
 })
