@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import { beforeEach, expect, it } from 'vitest'
 import { usarDemonstracao } from '@/demo/api'
+import { token } from '@/services/api'
 import { comprovanteService, despesasService, fornecedoresService, orgaosService } from '@/services/portal'
 import { abrir } from '@/test/abrir'
 
@@ -89,4 +90,17 @@ it('mostra o CPF inteiro só enquanto a pessoa está com login', async () => {
   await pessoa.click(await screen.findByRole('button', { name: 'Sair' }))
   expect(await screen.findByText('***.982.247-**')).toBeVisible()
   expect(screen.queryByText('529.982.247-25')).toBeNull()
+})
+
+it('para visitante, mascara o CPF escrito em nomes e descrições', async () => {
+  token.gravar('demonstracao')
+  await orgaosService.editar(1, { name: 'Saúde 529.982.247-25', cor: 1 })
+  await fornecedoresService.editar(2, { name: 'Ana 52998224725', document: '529.982.247-25' })
+  const { id } = await despesasService.criar({ orgao_id: 1, fornecedor_id: 2, descricao: 'Diária de 529.982.247-25', valor: '10.50', data_despesa: '2026-03-01' })
+  const ler = async () => JSON.stringify([await orgaosService.listar(), await fornecedoresService.listar(), (await despesasService.listar()).find((d) => d.id === id)])
+  expect(await ler()).toContain('52998224725')
+  token.apagar()
+  const publico = await ler()
+  expect(publico).not.toMatch(/529\.?982\.?247-?25/)
+  expect(publico).toContain('Diária de ***.982.247-**')
 })

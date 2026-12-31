@@ -1,8 +1,6 @@
-import { chaveMes, semAcento } from '@/lib/formato'
+import { achaPalavras, palavrasDaBusca } from '@/lib/busca'
+import { chaveMes } from '@/lib/formato'
 import type { Despesa } from '@/types/api.types'
-
-/** Para achar "99999001000159" em "99.999.001/0001-59", e o contrário. */
-const soLetrasENumeros = (texto: string) => semAcento(texto).replace(/[^0-9a-z]/g, '')
 
 export const ORDENS = [
   { id: 'recente', nome: 'Mais recentes' },
@@ -34,9 +32,10 @@ export function filtrosValidos(params: URLSearchParams) {
   return new URLSearchParams([...params].filter(([chave, valor]) => VALIDOS[chave]?.(valor) ?? true))
 }
 
-export function filtrarDespesas(despesas: Despesa[], filtros: URLSearchParams) {
+/** `gestor`: só quem entrou procura pelos números de um CPF. */
+export function filtrarDespesas(despesas: Despesa[], filtros: URLSearchParams, gestor = false) {
   const f = (chave: string) => filtros.get(chave)
-  const termos = semAcento(f('busca') ?? '').split(/\s+/).filter(Boolean)
+  const palavras = palavrasDaBusca(f('busca') ?? '')
 
   return despesas.filter((d) => {
     const valor = Number(d.valor)
@@ -48,10 +47,7 @@ export function filtrarDespesas(despesas: Despesa[], filtros: URLSearchParams) {
     if (f('min') && valor < Number(f('min'))) return false
     if (f('max') && valor > Number(f('max'))) return false
     if (f('comprovante') && (f('comprovante') === 'sim') !== !!d.comprovante_path) return false
-    if (termos.length === 0) return true
-    const texto = semAcento(`${d.descricao} ${d.orgao.name} ${d.fornecedor.name} ${d.fornecedor.document}`)
-    const documento = soLetrasENumeros(d.fornecedor.document)
-    return termos.every((t) => texto.includes(t) || (/\d/.test(t) && documento.includes(soLetrasENumeros(t))))
+    return achaPalavras(palavras, [d.descricao, d.orgao.name, d.fornecedor.name], d.fornecedor.document, gestor)
   })
 }
 

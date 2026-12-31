@@ -2,6 +2,7 @@ import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 
 import { responder } from '@/demo/assistente'
 import * as iniciais from '@/demo/dados'
 import { reciboDeExemplo } from '@/demo/recibo'
+import { mascararCpf } from '@/lib/dadosPessoais'
 import { esconderCpf } from '@/lib/documento'
 import { api, apiPublica } from '@/services/api'
 import type { Despesa, Fornecedor, Orgao, Usuario } from '@/types/api.types'
@@ -111,12 +112,14 @@ export function usarDemonstracao(espera = ESPERA) {
     return arquivo ? [201, banco.despesas.find((d) => d.id === id)] : [204]
   }
 
-  const semCpf = (f: Fornecedor) => ({ ...f, document: esconderCpf(f.document) })
-  /** Como na API, só quem entrou vê o CPF inteiro. */
+  const orgaoSemCpf = (o: Orgao) => ({ ...o, name: mascararCpf(o.name) })
+  const fornecedorSemCpf = (f: Fornecedor) => ({ ...f, name: mascararCpf(f.name), document: esconderCpf(f.document) })
+  /** Como na API, só quem entrou vê o CPF inteiro, também quando ele está escrito num nome ou numa descrição. */
   const listar = (nome: Recurso, logado: boolean) => {
-    if (logado || nome === 'orgaos') return banco[nome]
-    if (nome === 'fornecedores') return banco.fornecedores.map(semCpf)
-    return banco.despesas.map((d) => ({ ...d, fornecedor: semCpf(d.fornecedor) }))
+    if (logado) return banco[nome]
+    if (nome === 'orgaos') return banco.orgaos.map(orgaoSemCpf)
+    if (nome === 'fornecedores') return banco.fornecedores.map(fornecedorSemCpf)
+    return banco.despesas.map((d) => ({ ...d, descricao: mascararCpf(d.descricao), orgao: orgaoSemCpf(d.orgao), fornecedor: fornecedorSemCpf(d.fornecedor) }))
   }
 
   const atender = async (config: InternalAxiosRequestConfig): Promise<[number, unknown?]> => {

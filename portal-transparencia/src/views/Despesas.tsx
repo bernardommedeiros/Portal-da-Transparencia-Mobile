@@ -49,8 +49,8 @@ export default function Despesas() {
 
   const ordem = (ORDENS.find((o) => o.id === params.get('ordem'))?.id ?? 'recente') satisfies Ordem
   const lista = useMemo(
-    () => ordenarDespesas(filtrarDespesas(despesas ?? [], params), ordem),
-    [despesas, params, ordem],
+    () => ordenarDespesas(filtrarDespesas(despesas ?? [], params, !!usuario), ordem),
+    [despesas, params, ordem, usuario],
   )
 
   if (error && !despesas) return <Falha erro={error} tentar={refetch} />
