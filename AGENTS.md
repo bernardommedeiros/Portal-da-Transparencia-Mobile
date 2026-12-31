@@ -60,6 +60,16 @@ Para ver o app sem a API, use `npm run demo`: dados fictícios em memória, entr
 
 Bernardo pediu commits sem abrir pull request.
 
+**Autoria (regra de Bernardo, vale para o app e a API):** todo commit tem Bernardo como autor e o Claude como coautor, inclusive os de merge.
+
+```bash
+git config user.name "Bernardo de Moura Medeiros"
+git config user.email "bernardomedeiros.profissional@gmail.com"
+git config commit.gpgsign false   # a chave do ambiente é do Claude, não de Bernardo
+```
+
+A mensagem termina com `Co-Authored-By: Claude <noreply@anthropic.com>` (o nome pode trazer o modelo). Em 31/12/2026 o histórico foi reescrito para seguir a regra: clones anteriores precisam de `git fetch` e de recomeçar a partir de `origin`.
+
 ## Mapa do código
 
 | Caminho | Papel |
