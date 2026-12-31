@@ -68,6 +68,8 @@ export default function Despesas() {
     ['orgao', nomeDe(orgaos, params.get('orgao'))],
     ['fornecedor', nomeDe(fornecedores, params.get('fornecedor'))],
     ['mes', params.get('mes') && nomeMes(params.get('mes')!)],
+    ['de', params.get('de') && `Desde ${nomeMes(params.get('de')!).toLowerCase()}`],
+    ['ate', params.get('ate') && `Até ${nomeMes(params.get('ate')!).toLowerCase()}`],
     ['min', valor('min') !== null && `A partir de ${moeda(valor('min')!)}`],
     ['max', valor('max') !== null && `Até ${moeda(valor('max')!)}`],
     ['comprovante', { sim: 'Com comprovante', nao: 'Sem comprovante' }[params.get('comprovante') ?? '']],

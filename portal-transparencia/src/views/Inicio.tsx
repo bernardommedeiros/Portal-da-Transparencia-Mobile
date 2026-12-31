@@ -12,6 +12,7 @@ import { Painel, PainelCarregando } from '@/components/Painel'
 import { Botao } from '@/components/ui/Botao'
 import { Aviso, Falha, Vulto } from '@/components/ui/Estados'
 import { caixaCampo, elo, popoverCls } from '@/components/ui/estilos'
+import { useAssistente } from '@/hooks/useAssistente'
 import { useDespesas } from '@/hooks/dados'
 import { useTitulo } from '@/hooks/useTitulo'
 import { agrupar, limitar, porMes, repartir, somar, type Grupo } from '@/lib/analise'
@@ -283,6 +284,7 @@ function Detalhes({ despesas }: { despesas: Despesa[] }) {
 }
 
 function Procurar() {
+  const assistente = useAssistente()
   const navegar = useNavigate()
   const buscar = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -303,6 +305,14 @@ function Procurar() {
           </Botao>
         </div>
       </form>
+      {assistente && (
+        <div className="faixa -mt-3 flex flex-col gap-x-4 gap-y-1 pb-6 sm:flex-row sm:flex-wrap sm:items-center">
+          <span className="text-[#b9c8c3]">Ou pergunte com suas palavras:</span>
+          {['Qual órgão mais gastou este ano?', 'Quanto foi gasto com merenda?'].map((p) => (
+            <Button key={p} onPress={() => assistente.perguntar(p)} className="min-h-11 self-start rounded-controle text-left font-semibold underline underline-offset-4 hover:decoration-2 focus-visible:outline-(--az-2)">{p}</Button>
+          ))}
+        </div>
+      )}
     </section>
   )
 }

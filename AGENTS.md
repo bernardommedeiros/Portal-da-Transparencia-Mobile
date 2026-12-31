@@ -30,6 +30,7 @@ O Portal da Transparência mostra gastos públicos fictícios para qualquer pess
 | CPF protegido, comprovantes de exemplo e demonstração em `/demo` | `claude/project-thread-vspcnb` | Pronto; a API esconde o CPF desde 31/12/2026 |
 | Exportação das despesas para planilha | `claude/project-thread-vspcnb` | Pronto |
 | Menu de conta/aparência, tema do sistema e aba ativa animada | `feat/menu-conta-tema-barra` | Pronto |
+| Assistente ("Pergunte ao portal") | `claude/project-thread-7fkz62` | Protótipo: só aparece na demonstração, com respostas preparadas e sem IA. Falta a rota `POST /assistente/perguntas` na API |
 
 Cada módulo novo do quadro aparece em `src/App.tsx` (rota) e em `NAVEGACAO`, dentro de `src/components/Estrutura.tsx` (menu).
 
@@ -85,6 +86,7 @@ Bernardo pediu commits sem abrir pull request.
 - **Demonstração:** divide o endereço com o portal, então usa outra chave de token (`demo.token`). `DEMONSTRACAO`, em `src/lib/demonstracao.ts`, liga o aviso no topo e a entrada sem senha.
 - **Comprovantes de exemplo:** as oito maiores despesas usam fotos prontas, com o valor no nome do arquivo (`src/demo/comprovantes`); as outras, um PDF montado em `src/demo/recibo.ts`. A API tem as mesmas fotos e o mesmo recibo: mude nos dois lugares.
 - **Planilha:** `src/lib/planilha.ts` gera um CSV para o Excel em português (`;`, vírgula decimal e marca UTF-8) com tudo o que os filtros acharam. Texto que começa com `=`, `+`, `-` ou `@` ganha um apóstrofo, para não ser executado como fórmula. No app instalado, o arquivo abre a folha de compartilhar.
+- **Assistente:** o contrato está em `src/types/assistente.types.ts`. Números, tabelas e links vêm prontos no `quadro`; o texto só os explica, e a tela não interpreta Markdown nem link escrito por IA. `conferir` leva sempre a uma tela com os mesmos números, por isso Despesas aceita `de` e `ate` (meses) na URL. `esconderDadosPessoais` retira CPF, e-mail e telefone antes do envio. Na demonstração quem responde é `src/demo/assistente.ts`, por regras.
 - **Rascunho:** se a sessão vence com o formulário de despesa aberto, `useGuardarRascunho` guarda os campos na memória e `useRascunho` os devolve depois do login.
 - **Excluir** usa `useExcluir`, não `useSalvar`: a página do registro some quando ele sai da lista, então a navegação acontece antes.
 - **Erro inesperado** cai em `LimiteDeErro`, em volta das telas (o menu continua) e do app inteiro. Filtros inválidos na URL são descartados por `filtrosValidos`.

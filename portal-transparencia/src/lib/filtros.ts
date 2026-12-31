@@ -15,8 +15,12 @@ export type Ordem = (typeof ORDENS)[number]['id']
 
 const numero = (v: string) => v.trim() !== '' && Number.isFinite(Number(v)) && Number(v) >= 0
 
+const ehMes = (v: string) => /^\d{4}-(0[1-9]|1[0-2])$/.test(v)
+
 const VALIDOS: Record<string, (valor: string) => boolean> = {
-  mes: (v) => /^\d{4}-(0[1-9]|1[0-2])$/.test(v),
+  mes: ehMes,
+  de: ehMes,
+  ate: ehMes,
   min: numero,
   max: numero,
   orgao: (v) => /^\d+$/.test(v),
@@ -39,6 +43,8 @@ export function filtrarDespesas(despesas: Despesa[], filtros: URLSearchParams) {
     if (f('orgao') && String(d.orgao_id) !== f('orgao')) return false
     if (f('fornecedor') && String(d.fornecedor_id) !== f('fornecedor')) return false
     if (f('mes') && chaveMes(d.data_despesa) !== f('mes')) return false
+    if (f('de') && chaveMes(d.data_despesa) < f('de')!) return false
+    if (f('ate') && chaveMes(d.data_despesa) > f('ate')!) return false
     if (f('min') && valor < Number(f('min'))) return false
     if (f('max') && valor > Number(f('max'))) return false
     if (f('comprovante') && (f('comprovante') === 'sim') !== !!d.comprovante_path) return false

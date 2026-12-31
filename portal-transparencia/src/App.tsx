@@ -4,6 +4,7 @@ import { lazy, useState } from 'react'
 import { I18nProvider } from 'react-aria-components'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Toaster } from 'sonner'
+import { AssistenteProvider } from '@/components/assistente/AssistenteProvider'
 import { Estrutura } from '@/components/Estrutura'
 import { ExigeLogin } from '@/components/ExigeLogin'
 import { LimiteDeErro } from '@/components/LimiteDeErro'
@@ -31,6 +32,7 @@ export default function App() {
         <MotionConfig reducedMotion="user">
           <QueryClientProvider client={cliente}>
             <SessaoProvider>
+              <AssistenteProvider>
               <Routes>
                 <Route element={<Estrutura />}>
                   <Route index element={<Inicio />} />
@@ -50,6 +52,7 @@ export default function App() {
                   <Route path="*" element={<NaoEncontrada />} />
                 </Route>
               </Routes>
+              </AssistenteProvider>
               <Toaster
                 position="top-center"
                 toastOptions={{ className: '!rounded-controle !border-rejunte !bg-esmalte !font-sans !text-base !text-tinta' }}

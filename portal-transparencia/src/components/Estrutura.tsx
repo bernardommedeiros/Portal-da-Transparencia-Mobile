@@ -1,4 +1,4 @@
-import { BuildingsIcon, CaretDownIcon, ChartPieSliceIcon, GithubLogoIcon, HouseIcon, MonitorIcon, MoonIcon, ReceiptIcon, SignInIcon, SignOutIcon, StorefrontIcon, SunIcon, UserCircleIcon } from '@phosphor-icons/react'
+import { BuildingsIcon, CaretDownIcon, ChartPieSliceIcon, ChatTeardropTextIcon, GithubLogoIcon, HouseIcon, MonitorIcon, MoonIcon, ReceiptIcon, SignInIcon, SignOutIcon, StorefrontIcon, SunIcon, UserCircleIcon } from '@phosphor-icons/react'
 import { Suspense, useEffect, useRef } from 'react'
 import { Button, Dialog, DialogTrigger, Popover, ToggleButton, ToggleButtonGroup } from 'react-aria-components'
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
@@ -7,6 +7,7 @@ import { BarraInferior } from '@/components/BarraInferior'
 import { LimiteDeErro } from '@/components/LimiteDeErro'
 import { CarregandoLista } from '@/components/ui/Estados'
 import { botao, popoverCls } from '@/components/ui/estilos'
+import { useAssistente } from '@/hooks/useAssistente'
 import { useBotaoVoltar } from '@/hooks/useBotaoVoltar'
 import { useSessao } from '@/hooks/useSessao'
 import { type PreferenciaTema, useTema } from '@/hooks/useTema'
@@ -48,7 +49,7 @@ function MenuConta() {
     <DialogTrigger>
       <Button
         aria-label={usuario ? `Conta e aparência (${usuario.name})` : 'Conta e aparência'}
-        className="group relative ml-auto flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-controle px-2 font-semibold transition-colors hover:bg-lavado pressed:bg-lavado"
+        className="group relative flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-controle px-2 font-semibold transition-colors hover:bg-lavado pressed:bg-lavado"
       >
         <span className="relative inline-flex">
           <UserCircleIcon aria-hidden weight={usuario ? 'fill' : 'regular'} className="size-6" />
@@ -134,6 +135,20 @@ function MenuConta() {
   )
 }
 
+function AbrirAssistente() {
+  const assistente = useAssistente()
+  if (!assistente) return null
+  return (
+    <Button
+      aria-label="Perguntar ao portal"
+      onPress={assistente.abrir}
+      className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-controle px-2.5 font-semibold transition-colors hover:bg-lavado pressed:bg-lavado sm:border sm:border-rejunte-forte sm:px-3.5"
+    >
+      <ChatTeardropTextIcon aria-hidden className="size-6 sm:size-5" /><span className="hidden sm:inline">Perguntar</span>
+    </Button>
+  )
+}
+
 function AvisoDeDemonstracao() {
   return (
     <aside aria-label="Demonstração" className="bg-noite text-[#f6f9f8]">
@@ -165,7 +180,10 @@ function Cabecalho() {
             </NavLink>
           ))}
         </nav>
-        <MenuConta />
+        <div className="ml-auto flex items-center gap-1">
+          <AbrirAssistente />
+          <MenuConta />
+        </div>
       </div>
     </header>
   )

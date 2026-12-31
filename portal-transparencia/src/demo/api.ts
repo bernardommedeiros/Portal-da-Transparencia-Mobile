@@ -1,9 +1,11 @@
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
+import { responder } from '@/demo/assistente'
 import * as iniciais from '@/demo/dados'
 import { reciboDeExemplo } from '@/demo/recibo'
 import { esconderCpf } from '@/lib/documento'
 import { api } from '@/services/api'
 import type { Despesa, Fornecedor, Orgao, Usuario } from '@/types/api.types'
+import type { Pergunta } from '@/types/assistente.types'
 
 const ESPERA = 250
 const DIA = 24 * 60 * 60 * 1000
@@ -126,6 +128,7 @@ export function usarDemonstracao(espera = ESPERA) {
     if (recurso === 'login') return [200, { token: 'demonstracao', user: usuario }]
     if (recurso === 'me') return [200, usuario]
     if (recurso === 'logout') return [204]
+    if (recurso === 'assistente') return [200, responder(corpo as Pergunta, listar('despesas', false) as Despesa[])]
     if (!(recurso in banco)) return [404, { message: 'Endereço não encontrado.' }]
 
     const nome = recurso as Recurso
