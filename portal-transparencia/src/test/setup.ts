@@ -1,6 +1,9 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
+
+// Na primeira visita, cada tela é carregada e compilada na hora: no GitHub Actions, isso passa do 1 s padrão.
+configure({ asyncUtilTimeout: 5000 })
 
 // O jsdom não implementa estas três, e a interface depende delas.
 vi.stubGlobal('matchMedia', (consulta: string) => ({
