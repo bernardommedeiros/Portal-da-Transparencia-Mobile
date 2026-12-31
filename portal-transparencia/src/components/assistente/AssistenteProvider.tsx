@@ -48,6 +48,8 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     fechar: (porLink = false) => {
       setAberto(false)
       setSaiuPorLink(porLink)
+      // De Despesas para Despesas só os filtros mudam: sem isto, a pessoa cairia no meio da lista nova.
+      if (porLink) window.scrollTo(0, 0)
       // Pelo link, o foco vai para a página nova. Sem ele, só falta cobrir o "Voltar à conversa", que já não existe.
       if (!porLink) setTimeout(() => { if (document.activeElement === document.body) document.getElementById(ID_DO_BOTAO)?.focus() }, 350)
     },
