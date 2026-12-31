@@ -8,6 +8,7 @@
     "demo": "vite --host 0.0.0.0 --mode demo",
     "build": "tsc -b && vite build",
     "build:demo": "tsc -b && vite build --mode demo",
+    "build:site": "npm run build && vite build --mode demo --base /demo/ --outDir dist/demo",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run"

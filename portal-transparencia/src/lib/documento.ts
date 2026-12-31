@@ -10,6 +10,9 @@ export function formatarDocumento(texto: string) {
   return [...d].map((c, i) => (cortes.find(([p]) => p === i)?.[1] ?? '') + c).join('')
 }
 
+/** Como na API: "123.456.789-09" vira "***.456.789-**", e o CNPJ continua inteiro. */
+export const esconderCpf = (documento: string) => documento.replace(/^\d{3}(\.\d{3}\.\d{3}-)\d{2}$/, '***$1**')
+
 function digitosConferem(documento: string, base: number, pesoMaximo: number) {
   for (let tamanho = base; tamanho < base + 2; tamanho++) {
     let soma = 0

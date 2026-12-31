@@ -10,6 +10,9 @@
 
 **Veja para onde vai o dinheiro público: por órgão, por fornecedor e mês a mês.**
 
+[Abrir o portal](https://portal-da-transparencia-mobile.vercel.app) · [Testar a gestão, sem senha](https://portal-da-transparencia-mobile.vercel.app/demo/entrar)
+
+![Tela inicial: painel de 100 azulejos coloridos em que cada peça vale 1% do gasto](docs/imagens/inicio.png)
 
 </div>
 
@@ -18,6 +21,16 @@
 ## Visão Geral
 
 O **Portal da Transparência** mostra gastos públicos de um jeito que qualquer pessoa entende. A consulta é aberta; cadastrar, editar e excluir exige login. Os dados vêm da [Portal da Transparência API](https://github.com/bernardommedeiros/Portal-da-Transparencia-API), em Laravel, e são fictícios.
+
+## Telas
+
+| Despesa e comprovante | Gráficos |
+| :---: | :---: |
+| ![Página de uma despesa, com valor, envolvidos e foto do recibo](docs/imagens/despesa.png) | ![Tela de gráficos, com pizza por órgão e gasto acumulado](docs/imagens/graficos.png) |
+
+| Gestão | Início no celular | Despesas no celular |
+| :---: | :---: | :---: |
+| ![Edição de um órgão, com escolha da cor](docs/imagens/gestao.png) | <img src="docs/imagens/celular-inicio.png" alt="Início em um celular" width="220"> | <img src="docs/imagens/celular-despesas.png" alt="Lista de despesas em um celular" width="220"> |
 
 ## Funcionalidades
 
@@ -29,6 +42,9 @@ O **Portal da Transparência** mostra gastos públicos de um jeito que qualquer 
 | **Despesa** | Valor, envolvidos, comprovante na própria página e comparação com gastos de mesma descrição. |
 | **Órgãos e Fornecedores** | Ranking por total e uma página para cada um, com a divisão dos gastos. |
 | **Gestão** | Com login: cadastro, edição e exclusão, e envio de comprovante por arquivo ou câmera. Aceita CNPJ alfanumérico. |
+| **Demonstração** | A gestão inteira com dados fictícios, em `/demo`: sem senha, e recarregar desfaz tudo. |
+
+O CPF de um fornecedor só aparece inteiro para quem tem login.
 
 Tema claro, escuro ou automático conforme o sistema, navegação por teclado e respeito a "reduzir movimento". As decisões visuais estão em [DESIGN.md](portal-transparencia/DESIGN.md).
 
@@ -75,12 +91,14 @@ Se você já tem os repositórios clonados, use `git fetch`, `git switch main` e
 
 ## 🌐 Acessos públicos
 
-O site e o APK abaixo ainda são da versão original.
+### 🌎 Na web
+- **Portal:** https://portal-da-transparencia-mobile.vercel.app
+- **Demonstração da gestão:** https://portal-da-transparencia-mobile.vercel.app/demo/entrar
 
-### 🌎 Domínio na Web
-- https://portal-da-transparencia-mobile.vercel.app
+A Vercel publica as duas juntas, a partir da `main`, com `npm run build:site`.
 
-### 🤖 APK android - disponível para instalação em dispositivos Android
+### 🤖 APK Android
+Este APK ainda é o da **versão original**. Para instalar a atual, siga [Rodar no Android](#-rodar-no-android).
 - https://drive.google.com/file/d/1dWShJCwFT-0w1S_4oz0ESZuwueSbk6dq/view?usp=drive_link
 
 ---
@@ -181,9 +199,9 @@ O app não pede permissão de câmera, e isso é o esperado: a foto é tirada pe
 2. Acesse o endereço `http://localhost:5173`.
 
 ### Sem a API: modo de demonstração
-Para ver o app sem subir a API, use `npm run demo` no lugar de `npm run dev`. Ele abre com dados fictícios. Em **Entrar**, qualquer e-mail válido e qualquer senha dão acesso à gestão; não use os seus. Nada sai do navegador, e recarregar a página desfaz as mudanças.
+Para ver o app sem subir a API, use `npm run demo` no lugar de `npm run dev`. Ele abre com dados fictícios. Em **Entrar**, um botão dá acesso à gestão, sem senha. Nada sai do navegador, e recarregar a página desfaz as mudanças.
 
-`npm run build:demo` gera essa mesma versão em `dist/`.
+`npm run build:demo` gera essa mesma versão em `dist/`, e `npm run build:site` gera o portal em `dist/` com a demonstração em `dist/demo/`.
 
 ---
 

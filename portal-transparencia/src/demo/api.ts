@@ -1,11 +1,16 @@
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
 import * as iniciais from '@/demo/dados'
+import { reciboDeExemplo } from '@/demo/recibo'
+import { esconderCpf } from '@/lib/documento'
 import { api } from '@/services/api'
 import type { Despesa, Fornecedor, Orgao, Usuario } from '@/types/api.types'
 
 const ESPERA = 250
 const DIA = 24 * 60 * 60 * 1000
 const FORMAS = [0, 1, 2, 3, 4, 5, 6, 7]
+/** Fotos das maiores despesas; o nome do arquivo é o valor. */
+const FOTOS = import.meta.glob<string>('./comprovantes/*.png', { query: '?url', import: 'default', eager: true })
+const foto = (valor: string) => FOTOS[`./comprovantes/${valor}.png`]
 const usuario: Usuario = { id: 1, name: 'Gestor', email: 'gestor@example.com' }
 
 interface Banco { orgaos: Orgao[]; fornecedores: Fornecedor[]; despesas: Despesa[] }
@@ -22,10 +27,12 @@ function criarBanco(): Banco {
   const agora = Date.now()
   const despesas = iniciais.despesas.map(([id, idade, orgao_id, fornecedor_id, valor, descricao]) => {
     const quando = new Date(agora - idade * DIA)
+    // Como na API, uma em cada quatro fica sem, para o filtro "sem comprovante" ter o que mostrar.
+    const tipo = foto(valor) ? 'image/png' : id % 4 !== 0 ? 'application/pdf' : null
     return {
       id, orgao_id, fornecedor_id, descricao, valor,
       data_despesa: diaLocal(quando), created_at: quando.toISOString(),
-      comprovante_path: null, comprovante_mime: null,
+      comprovante_path: tipo && `exemplo/${id}`, comprovante_mime: tipo,
       orgao: orgaos.find((o) => o.id === orgao_id)!,
       fornecedor: fornecedores.find((f) => f.id === fornecedor_id)!,
     }
@@ -45,7 +52,8 @@ function escolherMotivo(orgao: Orgao, orgaos: Orgao[]) {
 /** Troca a API por um banco em memória: nada sai do navegador, e recarregar a página desfaz tudo. */
 export function usarDemonstracao(espera = ESPERA) {
   const banco = criarBanco()
-  const arquivos = new Map<number, File>()
+  const originais = new Map(banco.despesas.map((d) => [d.id, d]))
+  const arquivos = new Map<number, Blob>()
   let envios = 0
 
   const salvar = (recurso: Recurso, id: number | undefined, dados: object) => {
@@ -78,8 +86,20 @@ export function usarDemonstracao(espera = ESPERA) {
     return fornecedor
   }
 
-  const comprovante = (metodo: string, id: number, corpo: unknown): [number, unknown?] => {
-    if (metodo === 'get') return arquivos.has(id) ? [200, arquivos.get(id)] : [404, { message: 'Comprovante não encontrado.' }]
+  /** O recibo de exemplo só é montado quando alguém o abre, com os dados que a despesa tinha no começo. */
+  const lerArquivo = async (id: number) => {
+    const enviado = arquivos.get(id)
+    if (enviado || !banco.despesas.find((d) => d.id === id)?.comprovante_path) return enviado
+    const original = originais.get(id)!
+    const endereco = foto(original.valor)
+    return endereco ? (await fetch(endereco)).blob() : reciboDeExemplo(original)
+  }
+
+  const comprovante = async (metodo: string, id: number, corpo: unknown): Promise<[number, unknown?]> => {
+    if (metodo === 'get') {
+      const arquivo = await lerArquivo(id)
+      return arquivo ? [200, arquivo] : [404, { message: 'Comprovante não encontrado.' }]
+    }
     const arquivo = metodo === 'post' ? (corpo as FormData).get('file') as File : undefined
     if (arquivo) arquivos.set(id, arquivo)
     else arquivos.delete(id)
@@ -89,7 +109,15 @@ export function usarDemonstracao(espera = ESPERA) {
     return arquivo ? [201, banco.despesas.find((d) => d.id === id)] : [204]
   }
 
-  const atender = (config: InternalAxiosRequestConfig): [number, unknown?] => {
+  const semCpf = (f: Fornecedor) => ({ ...f, document: esconderCpf(f.document) })
+  /** Como na API, só quem entrou vê o CPF inteiro. */
+  const listar = (nome: Recurso, logado: boolean) => {
+    if (logado || nome === 'orgaos') return banco[nome]
+    if (nome === 'fornecedores') return banco.fornecedores.map(semCpf)
+    return banco.despesas.map((d) => ({ ...d, fornecedor: semCpf(d.fornecedor) }))
+  }
+
+  const atender = async (config: InternalAxiosRequestConfig): Promise<[number, unknown?]> => {
     const [, recurso, idTexto, anexo] = config.url!.split('/')
     const metodo = config.method!
     const id = idTexto ? Number(idTexto) : undefined
@@ -103,7 +131,7 @@ export function usarDemonstracao(espera = ESPERA) {
     const nome = recurso as Recurso
     if (id !== undefined && !banco[nome].some((x) => x.id === id)) return [404, { message: 'Registro não encontrado.' }]
     if (anexo) return comprovante(metodo, id!, corpo)
-    if (metodo === 'get') return [200, banco[nome]]
+    if (metodo === 'get') return [200, listar(nome, !!config.headers.Authorization)]
     if (metodo === 'delete') {
       Object.assign(banco, { [nome]: banco[nome].filter((x) => x.id !== id) })
       if (nome === 'despesas') arquivos.delete(id!)
@@ -114,7 +142,7 @@ export function usarDemonstracao(espera = ESPERA) {
 
   api.defaults.adapter = async (config) => {
     await new Promise((pronto) => { setTimeout(pronto, espera) })
-    const [status, dados = null] = atender(config)
+    const [status, dados = null] = await atender(config)
     const resposta: AxiosResponse = { data: dados, status, statusText: '', headers: {}, config }
     if (status >= 400) throw new AxiosError('erro', undefined, config, null, resposta)
     return resposta
