@@ -27,7 +27,7 @@ O Portal da Transparência mostra gastos públicos fictícios para qualquer pess
 | Rodapé refinado e compacto | `feat/rodape` | Pronto |
 | Seletor da entidade em destaque com rotação (7 s) | `feat/seletor-inicio` | Pronto |
 | Revisão de código, responsividade, Postman e Android | `fix/revisao-e-responsividade` | Pronto |
-| CPF protegido, comprovantes de exemplo e demonstração em `/demo` | `claude/project-thread-vspcnb` | Pronto; o CPF depende da API da branch de mesmo nome |
+| CPF protegido, comprovantes de exemplo e demonstração em `/demo` | `claude/project-thread-vspcnb` | Pronto; a API esconde o CPF desde 31/12/2026 |
 | Menu de conta/aparência, tema do sistema e aba ativa animada | `feat/menu-conta-tema-barra` | Pronto |
 
 Cada módulo novo do quadro aparece em `src/App.tsx` (rota) e em `NAVEGACAO`, dentro de `src/components/Estrutura.tsx` (menu).
