@@ -1,7 +1,8 @@
 import NumberFlow from '@number-flow/react'
-import { ArrowRightIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
-import { useMemo, useState, type FormEvent } from 'react'
-import { ToggleButton, ToggleButtonGroup } from 'react-aria-components'
+import { ArrowRightIcon, CaretDownIcon, CheckIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
+import { useReducedMotion } from 'motion/react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { Button, Label, ListBox, ListBoxItem, Popover, Select, SelectValue, ToggleButton, ToggleButtonGroup } from 'react-aria-components'
 import { Link, useNavigate } from 'react-router-dom'
 import { Azulejo } from '@/components/Azulejo'
 import { Divisao } from '@/components/Divisao'
@@ -13,11 +14,13 @@ import { Aviso, Falha, Vulto } from '@/components/ui/Estados'
 import { caixaCampo, elo } from '@/components/ui/estilos'
 import { useDespesas } from '@/hooks/dados'
 import { useTitulo } from '@/hooks/useTitulo'
-import { agrupar, limitar, porMes, repartir, somar } from '@/lib/analise'
+import { agrupar, limitar, porMes, repartir, somar, type Grupo } from '@/lib/analise'
 import { ENTIDADES } from '@/lib/entidades'
 import { moeda, plural } from '@/lib/formato'
 import { cn } from '@/lib/utils'
 import type { Despesa, TipoEntidade } from '@/types/api.types'
+
+const INTERVALO_DESTAQUE = 12_000
 
 const heroi = 'grid lg:grid-cols-[minmax(0,1fr)_min(50vw,calc(100svh-4rem),46rem)]'
 const heroiTexto = 'px-5 py-8 md:px-8 lg:py-10 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pr-12'
@@ -43,31 +46,166 @@ export function Inicio() {
   )
 }
 
+function SeletorDeGrupo({
+  grupos,
+  partes,
+  indice,
+  tipo,
+  aoEscolher,
+  aoAbrirMudar,
+  aoInteragir,
+}: {
+  grupos: Grupo[]
+  partes: number[]
+  indice: number
+  tipo: TipoEntidade
+  aoEscolher: (indice: number) => void
+  aoAbrirMudar?: (aberto: boolean) => void
+  aoInteragir?: (ativo: boolean) => void
+}) {
+  const atual = grupos[indice]
+  if (grupos.length <= 1) {
+    return (
+      <div className="mt-3 flex min-h-[2.4em] items-center gap-3 font-display text-[clamp(1.375rem,0.87rem+2vw,2.325rem)] leading-[1.15] font-bold">
+        <Azulejo de={atual} className="size-[1.1em] shrink-0" />
+        <span>{atual.nome}</span>
+      </div>
+    )
+  }
+
+  return (
+    <div className="mt-3 min-h-[2.4em] text-[clamp(1.375rem,0.87rem+2vw,2.325rem)] leading-[1.15]">
+      <Select
+        selectedKey={String(indice)}
+        onOpenChange={aoAbrirMudar}
+        onSelectionChange={(k) => { if (k !== null) aoEscolher(Number(k)) }}
+      >
+        <Label className="sr-only">{tipo === 'orgao' ? 'Escolher órgão' : 'Escolher fornecedor'}</Label>
+        <Button
+          onHoverChange={aoInteragir}
+          onFocusChange={aoInteragir}
+          className="group -mx-2 inline-flex min-h-11 max-w-[calc(100%+1rem)] items-center gap-2.5 rounded-controle px-2 py-1 text-left font-display font-bold text-tinta transition-colors hover:bg-lavado pressed:bg-lavado"
+        >
+          <SelectValue className="flex min-w-0 items-center gap-3">
+            {() => (
+              <>
+                <Azulejo de={atual} className="size-[1.1em] shrink-0" />
+                <span className="min-w-0">{atual.nome}</span>
+              </>
+            )}
+          </SelectValue>
+          <CaretDownIcon aria-hidden weight="bold" className="size-[0.58em] shrink-0 text-tinta-media transition-transform duration-150 group-aria-expanded:rotate-180" />
+        </Button>
+        <Popover
+          placement="bottom start"
+          className="min-w-[min(22rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] rounded-painel bg-esmalte shadow-[0_12px_32px_-8px_rgb(5_25_22/0.35)] transition duration-150 ease-saida entering:-translate-y-1 entering:opacity-0 exiting:pointer-events-none exiting:opacity-0 dark:border dark:border-rejunte"
+        >
+          <ListBox
+            items={grupos.map((g, i) => ({ ...g, chave: String(i), parte: partes[i] }))}
+            className="max-h-80 overflow-auto p-1.5 outline-none"
+          >
+            {(item) => (
+              <ListBoxItem
+                id={item.chave}
+                textValue={item.nome}
+                className="group flex min-h-11 items-center gap-3 rounded-md px-2.5 py-1.5 font-sans text-base font-normal text-tinta outline-none focus:bg-lavado selected:font-semibold"
+              >
+                <Azulejo de={item} className="size-7 shrink-0" />
+                <span className="min-w-0 flex-1">
+                  <span className="block leading-tight">{item.nome}</span>
+                  <span className="numeros block text-sm font-normal text-tinta-media">R$ {item.parte} de cada R$ 100</span>
+                </span>
+                <CheckIcon aria-hidden weight="bold" className="invisible size-4 shrink-0 group-selected:visible" />
+              </ListBoxItem>
+            )}
+          </ListBox>
+        </Popover>
+      </Select>
+    </div>
+  )
+}
+
 function Abertura({ despesas }: { despesas: Despesa[] }) {
   const [tipo, setTipo] = useState<TipoEntidade>('orgao')
+  const [destaque, setDestaque] = useState(0)
+  const [fixado, setFixado] = useState(false)
   const [apontado, setApontado] = useState<number>()
+  const [aberto, setAberto] = useState(false)
+  const [sobreSeletor, setSobreSeletor] = useState(false)
+  const aguardarInteracao = useRef(false)
+  const [visivel, setVisivel] = useState(() => (typeof document === 'undefined' ? true : !document.hidden))
+  const reduzido = useReducedMotion()
   const navegar = useNavigate()
   const grupos = useMemo(() => limitar(agrupar(despesas, tipo)), [despesas, tipo])
   const partes = useMemo(() => repartir(grupos), [grupos])
-  const foco = apontado ?? 0
+  const indiceDestaque = destaque < grupos.length ? destaque : 0
+  const ativo = apontado ?? (fixado ? indiceDestaque : undefined)
+  const indiceSeguro = apontado !== undefined && apontado < grupos.length ? apontado : indiceDestaque
+  const atual = grupos[indiceSeguro]
   const { rota } = ENTIDADES[tipo]
+
+  const aoApontarSeguro = (i: number | undefined) => {
+    if (i !== undefined && (aberto || aguardarInteracao.current)) return
+    setApontado(i)
+  }
+
+  const bloquearHoverAteInteragir = () => {
+    aguardarInteracao.current = true
+  }
+
+  const aoAbrirMudar = (proximo: boolean) => {
+    if (!proximo) bloquearHoverAteInteragir()
+    setAberto(proximo)
+  }
+
+  useEffect(() => {
+    if (aberto) return
+    const liberar = () => { aguardarInteracao.current = false }
+    window.addEventListener('pointermove', liberar, { passive: true })
+    window.addEventListener('keydown', liberar)
+    return () => {
+      window.removeEventListener('pointermove', liberar)
+      window.removeEventListener('keydown', liberar)
+    }
+  }, [aberto])
+
+  useEffect(() => {
+    const aoMudar = () => setVisivel(!document.hidden)
+    document.addEventListener('visibilitychange', aoMudar)
+    return () => document.removeEventListener('visibilitychange', aoMudar)
+  }, [])
+
+  // Para a rotação quando a pessoa escolhe manualmente, abre o menu, foca/aponta ou reduz movimento.
+  useEffect(() => {
+    if (grupos.length <= 1 || reduzido || fixado || aberto || sobreSeletor || apontado !== undefined || !visivel) return
+    const id = window.setTimeout(() => {
+      setDestaque((d) => (d + 1) % grupos.length)
+    }, INTERVALO_DESTAQUE)
+    return () => window.clearTimeout(id)
+  }, [grupos.length, reduzido, fixado, aberto, sobreSeletor, apontado, visivel, indiceDestaque, tipo])
 
   return (
     <section className={heroi}>
       <div className={heroiTexto}>
         <h1 className="text-[clamp(2.25rem,1.4rem+3.2vw,3.75rem)] leading-[1.02]">
           De cada R$ 100 gastos,{' '}
-          <NumberFlow value={partes[foco]} locales="pt-BR" prefix="R$ " className="[--number-flow-mask-height:0.05em]" /> foram para
-          <span className="mt-3 flex min-h-[2.4em] items-start gap-3 text-[0.62em] leading-[1.15] lg:min-h-[1.3em]">
-            <Azulejo de={grupos[foco]} className="mt-[0.05em] size-[1.1em]" />
-            {grupos[foco].nome}
-          </span>
+          <NumberFlow value={partes[indiceSeguro]} locales="pt-BR" prefix="R$ " className="[--number-flow-mask-height:0.05em]" /> foram para
+          <span className="sr-only"> {atual.nome}</span>
         </h1>
+        <SeletorDeGrupo
+          grupos={grupos}
+          partes={partes}
+          indice={indiceSeguro}
+          tipo={tipo}
+          aoEscolher={(i) => { bloquearHoverAteInteragir(); setDestaque(i); setFixado(true); setApontado(undefined) }}
+          aoAbrirMudar={aoAbrirMudar}
+          aoInteragir={setSobreSeletor}
+        />
         <Painel
           grupos={grupos}
           divisao={tipo}
-          ativo={apontado}
-          aoApontar={setApontado}
+          ativo={ativo}
+          aoApontar={aoApontarSeguro}
           aoAbrir={(g) => navegar(g.id === null ? rota : `${rota}/${g.id}`)}
           className="-mx-5 mt-4 md:-mx-8 lg:hidden"
         />
@@ -77,7 +215,7 @@ function Abertura({ despesas }: { despesas: Despesa[] }) {
             selectionMode="single"
             disallowEmptySelection
             selectedKeys={[tipo]}
-            onSelectionChange={([k]) => { setTipo(k as TipoEntidade); setApontado(undefined) }}
+            onSelectionChange={([k]) => { setTipo(k as TipoEntidade); setDestaque(0); setFixado(false); setApontado(undefined) }}
             className="flex rounded-controle border border-rejunte-forte p-1"
           >
             {([['orgao', 'Quem gastou'], ['fornecedor', 'Quem recebeu']] as const).map(([id, nome]) => (
@@ -88,13 +226,13 @@ function Abertura({ despesas }: { despesas: Despesa[] }) {
           </ToggleButtonGroup>
           <p className="text-tinta-media">Total: <strong className="numeros text-tinta">{moeda(somar(despesas))}</strong></p>
         </div>
-        <div className="mt-3"><Divisao grupos={grupos} tipo={tipo} ativo={apontado} aoApontar={setApontado} /></div>
+        <div className="mt-3"><Divisao grupos={grupos} tipo={tipo} ativo={ativo} aoApontar={aoApontarSeguro} /></div>
       </div>
       <Painel
         grupos={grupos}
         divisao={tipo}
-        ativo={apontado}
-        aoApontar={setApontado}
+        ativo={ativo}
+        aoApontar={aoApontarSeguro}
         aoAbrir={(g) => navegar(g.id === null ? rota : `${rota}/${g.id}`)}
         className="hidden self-start lg:grid"
       />
