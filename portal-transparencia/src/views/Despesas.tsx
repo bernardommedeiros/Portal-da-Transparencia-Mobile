@@ -1,7 +1,8 @@
-import { FadersHorizontalIcon, PlusIcon, XIcon } from '@phosphor-icons/react'
+import { DownloadSimpleIcon, FadersHorizontalIcon, PlusIcon, XIcon } from '@phosphor-icons/react'
 import { useMemo, useState } from 'react'
 import { Button } from 'react-aria-components'
 import { Link, useSearchParams } from 'react-router-dom'
+import { toast } from 'sonner'
 import { Azulejo } from '@/components/Azulejo'
 import { CampoBusca } from '@/components/CampoBusca'
 import { ListaDespesas } from '@/components/ListaDespesas'
@@ -15,8 +16,10 @@ import { useDespesas, useFornecedores, useOrgaos } from '@/hooks/dados'
 import { useSessao } from '@/hooks/useSessao'
 import { useTitulo } from '@/hooks/useTitulo'
 import { somar } from '@/lib/analise'
+import { desistiu, enderecoDe, salvarArquivo } from '@/lib/aparelho'
 import { filtrarDespesas, filtrosValidos, ordenarDespesas, ORDENS, type Ordem } from '@/lib/filtros'
-import { chaveMes, moeda, nomeMes, plural } from '@/lib/formato'
+import { chaveDia, chaveMes, moeda, nomeMes, plural } from '@/lib/formato'
+import { planilhaDeDespesas } from '@/lib/planilha'
 
 const POR_PAGINA = 20
 const TODOS = 'todos'
@@ -93,6 +96,16 @@ export default function Despesas() {
     </>
   )
 
+  /** Leva tudo o que os filtros acharam, na ordem da tela, e não só a página aberta. */
+  const baixar = async () => {
+    try {
+      const csv = planilhaDeDespesas(lista, (id) => enderecoDe(`/despesas/${id}`))
+      await salvarArquivo(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `despesas-${chaveDia(new Date())}.csv`)
+    } catch (e) {
+      if (!desistiu(e)) toast.error('Não foi possível gerar a planilha. Tente de novo.')
+    }
+  }
+
   const limpar = () => setParams(ordem === 'recente' ? {} : { ordem }, { replace: true })
 
   return (
@@ -143,10 +156,15 @@ export default function Despesas() {
 
           {!despesas ? <div className="mt-6"><CarregandoLista /></div> : (
             <>
-              <p role="status" className="mt-6 mb-4 text-lg">
-                <strong>{plural(lista.length, 'despesa', 'despesas')}</strong>
-                {lista.length > 0 && <>, somando <strong className="numeros">{moeda(somar(lista))}</strong></>}
-              </p>
+              <div className="mt-6 mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+                <p role="status" className="text-lg">
+                  <strong>{plural(lista.length, 'despesa', 'despesas')}</strong>
+                  {lista.length > 0 && <>, somando <strong className="numeros">{moeda(somar(lista))}</strong></>}
+                </p>
+                {lista.length > 0 && (
+                  <Botao variante="contorno" onPress={baixar}><DownloadSimpleIcon aria-hidden className="size-5" />Baixar planilha</Botao>
+                )}
+              </div>
               {lista.length === 0 ? (
                 <Aviso titulo="Nenhuma despesa com esses critérios" acao={<Botao variante="contorno" onPress={limpar}>Limpar busca e filtros</Botao>}>
                   Tente uma palavra mais curta ou retire um dos filtros.
