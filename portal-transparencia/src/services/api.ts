@@ -37,6 +37,15 @@ export const api = axios.create({
   headers: { Accept: 'application/json' },
 })
 
+/**
+ * Para o assistente: nunca leva o token, porque ele consulta como visitante mesmo com login, e um 401 não encerra
+ * a sessão. Quem troca o `adapter` de `api` (demonstração e testes) troca o deste também.
+ */
+export const apiPublica = axios.create({
+  baseURL: import.meta.env.VITE_API_URL,
+  headers: { Accept: 'application/json' },
+})
+
 api.interceptors.request.use((config) => {
   const valor = token.ler()
   if (valor) config.headers.Authorization = `Bearer ${valor}`

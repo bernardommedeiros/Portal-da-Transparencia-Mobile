@@ -12,9 +12,9 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
 
   const cliente = useQueryClient()
 
-  /** O CPF dos fornecedores só vem inteiro para quem tem login: entrar e sair mudam o que estas listas trazem. */
+  /** O CPF, no documento ou escrito num nome, só vem inteiro para quem tem login: entrar e sair mudam estas listas. */
   const buscarDeNovo = useCallback(() => {
-    for (const queryKey of [['fornecedores'], ['despesas']]) {
+    for (const queryKey of [['orgaos'], ['fornecedores'], ['despesas']]) {
       cliente.removeQueries({ queryKey, type: 'inactive' })
       void cliente.invalidateQueries({ queryKey })
     }

@@ -1,9 +1,12 @@
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
+import { responder } from '@/demo/assistente'
 import * as iniciais from '@/demo/dados'
 import { reciboDeExemplo } from '@/demo/recibo'
+import { mascararCpf } from '@/lib/dadosPessoais'
 import { esconderCpf } from '@/lib/documento'
-import { api } from '@/services/api'
+import { api, apiPublica } from '@/services/api'
 import type { Despesa, Fornecedor, Orgao, Usuario } from '@/types/api.types'
+import type { Pergunta } from '@/types/assistente.types'
 
 const ESPERA = 250
 const DIA = 24 * 60 * 60 * 1000
@@ -109,12 +112,14 @@ export function usarDemonstracao(espera = ESPERA) {
     return arquivo ? [201, banco.despesas.find((d) => d.id === id)] : [204]
   }
 
-  const semCpf = (f: Fornecedor) => ({ ...f, document: esconderCpf(f.document) })
-  /** Como na API, só quem entrou vê o CPF inteiro. */
+  const orgaoSemCpf = (o: Orgao) => ({ ...o, name: mascararCpf(o.name) })
+  const fornecedorSemCpf = (f: Fornecedor) => ({ ...f, name: mascararCpf(f.name), document: esconderCpf(f.document) })
+  /** Como na API, só quem entrou vê o CPF inteiro, também quando ele está escrito num nome ou numa descrição. */
   const listar = (nome: Recurso, logado: boolean) => {
-    if (logado || nome === 'orgaos') return banco[nome]
-    if (nome === 'fornecedores') return banco.fornecedores.map(semCpf)
-    return banco.despesas.map((d) => ({ ...d, fornecedor: semCpf(d.fornecedor) }))
+    if (logado) return banco[nome]
+    if (nome === 'orgaos') return banco.orgaos.map(orgaoSemCpf)
+    if (nome === 'fornecedores') return banco.fornecedores.map(fornecedorSemCpf)
+    return banco.despesas.map((d) => ({ ...d, descricao: mascararCpf(d.descricao), orgao: orgaoSemCpf(d.orgao), fornecedor: fornecedorSemCpf(d.fornecedor) }))
   }
 
   const atender = async (config: InternalAxiosRequestConfig): Promise<[number, unknown?]> => {
@@ -126,6 +131,8 @@ export function usarDemonstracao(espera = ESPERA) {
     if (recurso === 'login') return [200, { token: 'demonstracao', user: usuario }]
     if (recurso === 'me') return [200, usuario]
     if (recurso === 'logout') return [204]
+    if (recurso === 'assistente' && metodo === 'get') return [200, { ativo: true }]
+    if (recurso === 'assistente') return [200, responder(corpo as Pergunta, listar('despesas', false) as Despesa[])]
     if (!(recurso in banco)) return [404, { message: 'Endereço não encontrado.' }]
 
     const nome = recurso as Recurso
@@ -140,7 +147,7 @@ export function usarDemonstracao(espera = ESPERA) {
     return [id === undefined ? 201 : 200, salvar(nome, id, corpo as object)]
   }
 
-  api.defaults.adapter = async (config) => {
+  api.defaults.adapter = apiPublica.defaults.adapter = async (config) => {
     await new Promise((pronto) => { setTimeout(pronto, espera) })
     const [status, dados = null] = await atender(config)
     const resposta: AxiosResponse = { data: dados, status, statusText: '', headers: {}, config }

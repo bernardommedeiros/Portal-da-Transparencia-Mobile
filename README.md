@@ -40,6 +40,7 @@ O **Portal da Transparência** mostra gastos públicos de um jeito que qualquer 
 | **Gráficos** | Pizza por órgão ou fornecedor, gasto acumulado, diagrama do dinheiro entre órgãos e fornecedores, mapa de calor por mês e faixas de valor, com filtro de período e órgão. |
 | **Despesas** | Busca sem acento, filtros por órgão, fornecedor, mês, valor e comprovante, e ordenação. Tudo fica na URL, então o link pode ser compartilhado. O resultado pode ser baixado em planilha (CSV). |
 | **Despesa** | Valor, envolvidos, comprovante na própria página e comparação com gastos de mesma descrição. |
+| **Assistente** | Responde perguntas sobre os gastos com os números do portal e um link para conferir. Usa IA e só aparece quando a API está com ele ligado; na demonstração, as respostas são preparadas, sem IA. |
 | **Órgãos e Fornecedores** | Ranking por total e uma página para cada um, com a divisão dos gastos. |
 | **Gestão** | Com login: cadastro, edição e exclusão, e envio de comprovante por arquivo ou câmera. Aceita CNPJ alfanumérico. |
 | **Demonstração** | A gestão inteira com dados fictícios, em `/demo`: sem senha, e recarregar desfaz tudo. |

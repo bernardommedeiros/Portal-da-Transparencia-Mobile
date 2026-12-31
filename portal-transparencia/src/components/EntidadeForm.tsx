@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { CorDoOrgao } from '@/components/CorDoOrgao'
 import { Botao } from '@/components/ui/Botao'
 import { CampoTexto } from '@/components/ui/Campos'
