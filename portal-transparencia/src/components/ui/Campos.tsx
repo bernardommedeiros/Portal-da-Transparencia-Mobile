@@ -5,7 +5,7 @@ import {
   Text, TextField, type TextFieldProps,
 } from 'react-aria-components'
 import { cn } from '@/lib/utils'
-import { caixaCampo } from './estilos'
+import { caixaCampo, popoverCls } from './estilos'
 
 interface Base {
   rotulo: string
@@ -129,10 +129,6 @@ function Opcoes({ itens }: { itens?: readonly Opcao[] }) {
   )
 }
 
-const popoverCls =
-  'min-w-(--trigger-width) max-w-[calc(100vw-2rem)] rounded-painel bg-esmalte shadow-[0_12px_32px_-8px_rgb(5_25_22/0.35)] ' +
-  'transition duration-150 ease-saida entering:-translate-y-1 entering:opacity-0 exiting:opacity-0 dark:border dark:border-rejunte'
-
 interface EscolhaProps extends Base {
   opcoes: readonly Opcao[]
   valor: string | number | null
@@ -146,6 +142,8 @@ export function Escolha({ rotulo, erro, ajuda, className, opcoes, valor, aoMudar
       selectedKey={valor}
       onSelectionChange={(k) => { if (k !== null) aoMudar(k) }}
       placeholder={placeholder}
+      isInvalid={!!erro}
+      validationBehavior="aria"
       className={cn('flex min-w-0 flex-col gap-1.5', className)}
     >
       <Label className={rotuloCls}>{rotulo}</Label>

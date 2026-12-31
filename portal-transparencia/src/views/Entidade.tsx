@@ -17,6 +17,7 @@ import { useTitulo } from '@/hooks/useTitulo'
 import { agrupar, limitar, porMes, somar } from '@/lib/analise'
 import { vestir } from '@/lib/azulejo'
 import { ENTIDADES } from '@/lib/entidades'
+import { ordenarDespesas } from '@/lib/filtros'
 import { moeda, plural, porcento } from '@/lib/formato'
 import { cn } from '@/lib/utils'
 import { fornecedoresService, orgaosService } from '@/services/portal'
@@ -46,7 +47,7 @@ export default function Entidade({ tipo }: { tipo: TipoEntidade }) {
 
   return (
     <article style={vestir(atual)}>
-      <header className="bg-(--cor) text-(--cor-t)">
+      <header className="overflow-hidden bg-(--cor) text-(--cor-t)">
         <div className="faixa flex items-stretch justify-between gap-8">
           <div className="py-6 lg:py-10">
             <Link to={rota} className="-ml-1 inline-flex min-h-11 items-center gap-2 rounded-controle px-1 font-semibold underline-offset-4 hover:underline focus-visible:outline-current">
@@ -57,7 +58,7 @@ export default function Entidade({ tipo }: { tipo: TipoEntidade }) {
             <p className="mt-5 max-w-xl text-lg">
               {minhas.length === 0 ? 'Ainda não tem despesas registradas.' : (
                 <>
-                  {verbo === 'gastou' ? 'Gastou' : 'Recebeu'} <strong className="numeros">{moeda(total)}</strong> em {plural(minhas.length, 'despesa', 'despesas')}, {porcento(total / geral)} de tudo o que foi registrado. É o {posicao === 1 ? '' : `${posicao}º `}{ENTIDADES[tipo].um} que mais {verbo}.
+                  {verbo === 'gastou' ? 'Gastou' : 'Recebeu'} <strong className="numeros">{moeda(total)}</strong> em {plural(minhas.length, 'despesa', 'despesas')}, {porcento(geral ? total / geral : 0)} de tudo o que foi registrado. É o {posicao === 1 ? '' : `${posicao}º `}{ENTIDADES[tipo].um} que mais {verbo}.
                 </>
               )}
             </p>
@@ -115,6 +116,7 @@ function Analise({ tipo, id, despesas }: { tipo: TipoEntidade; id: number; despe
   const navegar = useNavigate()
   const grupos = useMemo(() => limitar(agrupar(despesas, outro)), [despesas, outro])
   const meses = useMemo(() => porMes(despesas), [despesas])
+  const recentes = useMemo(() => ordenarDespesas(despesas, 'recente').slice(0, 6), [despesas])
   const filtro = `${tipo}=${id}`
 
   return (
@@ -144,7 +146,7 @@ function Analise({ tipo, id, despesas }: { tipo: TipoEntidade; id: number; despe
             <h2 id="t-recentes" className="text-3xl">Mais recentes</h2>
             <Link to={`/despesas?${filtro}`} className={cn(elo, 'shrink-0')}>Ver todas</Link>
           </div>
-          <ListaDespesas despesas={despesas.slice(0, 6)} sem={tipo} />
+          <ListaDespesas despesas={recentes} sem={tipo} />
         </section>
       </div>
     </div>

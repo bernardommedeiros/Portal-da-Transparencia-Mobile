@@ -44,7 +44,7 @@ function Formulario({ tipo, atual, aoFechar }: Omit<Props, 'aberta'>) {
     defaultValues: { name: atual?.name ?? '', document: atual && 'document' in atual ? atual.document : '' },
   })
   const nome = useWatch({ control, name: 'name' })
-  const orgaos = useOrgaos()
+  const orgaos = useOrgaos(tipo === 'orgao')
   const outros = (orgaos.data ?? []).filter((o) => o.id !== atual?.id)
   // Num órgão novo, a cor acompanha a primeira sugestão até a pessoa escolher outra.
   const [escolhida, setEscolhida] = useState(() => (atual ? identidade(atual).cor : undefined))

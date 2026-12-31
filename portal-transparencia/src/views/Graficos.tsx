@@ -40,8 +40,13 @@ export default function Graficos() {
   }, { replace: true })
 
   const recorte = useMemo(() => {
-    const [inicio] = ultimosMeses(quantosMeses)
-    return (despesas ?? []).filter((d) => chaveMes(d.data_despesa) >= inicio && (!orgao || String(d.orgao_id) === orgao))
+    const janela = ultimosMeses(quantosMeses)
+    const inicio = janela[0]
+    const fim = janela.at(-1)!
+    return (despesas ?? []).filter((d) => {
+      const mes = chaveMes(d.data_despesa)
+      return mes >= inicio && mes <= fim && (!orgao || String(d.orgao_id) === orgao)
+    })
   }, [despesas, quantosMeses, orgao])
 
   if (error && !despesas) return <Falha erro={error} tentar={refetch} />
@@ -50,7 +55,7 @@ export default function Graficos() {
     <div className="faixa py-8 lg:py-12">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <h1 className="text-4xl sm:text-5xl">Gráficos</h1>
-        <div className="grid w-full gap-3 sm:w-auto sm:grid-cols-[14rem_18rem]">
+        <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:w-auto lg:grid-cols-[minmax(0,14rem)_minmax(0,18rem)]">
           <Escolha rotulo="Período" opcoes={PERIODOS} valor={String(quantosMeses)} aoMudar={(v) => mudar('meses', v === '12' ? null : String(v))} />
           <Escolha
             rotulo="Órgão"
@@ -81,14 +86,14 @@ function Quadros({ despesas, quantosMeses, orgao }: { despesas: Despesa[]; quant
   const meses = useMemo(() => acumular(porMes(despesas, quantosMeses)), [despesas, quantosMeses])
 
   const maior = despesas.reduce((a, b) => (Number(b.valor) > Number(a.valor) ? b : a))
-  const metade = meses.find((m) => m.acumulado >= total / 2)!
+  const metade = meses.find((m) => m.acumulado >= total / 2) ?? meses.at(-1)!
   const comum = faixas.reduce((a, b) => (b.quantidade > a.quantidade ? b : a))
   const maiorCaminho = caminhos.find((f) => f.de.id !== null && f.para.id !== null)
   const [lider] = fatias
 
   return (
     <>
-      <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-6 border-y py-6 lg:grid-cols-4 [&_dd]:font-display [&_dd]:text-xl [&_dd]:font-bold sm:[&_dd]:text-2xl [&_dt]:text-sm [&_dt]:text-tinta-media">
+      <dl className="mt-10 grid grid-cols-1 gap-x-4 gap-y-5 border-y py-6 min-[23rem]:grid-cols-2 sm:gap-x-6 sm:gap-y-6 lg:grid-cols-4 [&_dd]:font-display [&_dd]:text-lg [&_dd]:font-bold min-[23rem]:[&_dd]:text-xl sm:[&_dd]:text-2xl [&_dt]:text-sm [&_dt]:text-tinta-media">
         <div><dt>Total no período</dt><dd className="numeros">{moeda(total)}</dd></div>
         <div><dt>Despesas</dt><dd className="numeros">{despesas.length.toLocaleString('pt-BR')}</dd></div>
         <div><dt>Valor médio</dt><dd className="numeros">{moeda(total / despesas.length)}</dd></div>
@@ -102,7 +107,7 @@ function Quadros({ despesas, quantosMeses, orgao }: { despesas: Despesa[]; quant
         <Quadro
           id="g-pizza"
           titulo="Divisão do gasto"
-          achado={<><strong>{lider.nome}</strong> {tipo === 'orgao' ? 'gastou' : 'recebeu'} {porcento(lider.total / total)} do total.</>}
+          achado={<><strong>{lider.nome}</strong> {tipo === 'orgao' ? 'gastou' : 'recebeu'} {porcento(total ? lider.total / total : 0)} do total.</>}
         >
           {!orgao && (
             <ToggleButtonGroup
@@ -111,10 +116,10 @@ function Quadros({ despesas, quantosMeses, orgao }: { despesas: Despesa[]; quant
               disallowEmptySelection
               selectedKeys={[divisao]}
               onSelectionChange={([k]) => setDivisao(k as TipoEntidade)}
-              className="mb-4 flex w-max rounded-controle border border-rejunte-forte p-1"
+              className="mb-4 flex w-max max-w-full rounded-controle border border-rejunte-forte p-1"
             >
               {([['orgao', 'Quem gastou'], ['fornecedor', 'Quem recebeu']] as const).map(([id, nome]) => (
-                <ToggleButton key={id} id={id} className="min-h-10 rounded-[0.3rem] px-3 font-semibold transition-colors hover:bg-lavado selected:bg-tinta selected:text-louca">{nome}</ToggleButton>
+                <ToggleButton key={id} id={id} className="min-h-11 rounded-[0.3rem] px-3 font-semibold transition-colors hover:bg-lavado selected:bg-tinta selected:text-louca">{nome}</ToggleButton>
               ))}
             </ToggleButtonGroup>
           )}

@@ -13,12 +13,15 @@ export const ORDENS = [
 
 export type Ordem = (typeof ORDENS)[number]['id']
 
-const numero = (v: string) => Number.isFinite(Number(v)) && Number(v) >= 0
+const numero = (v: string) => v.trim() !== '' && Number.isFinite(Number(v)) && Number(v) >= 0
 
 const VALIDOS: Record<string, (valor: string) => boolean> = {
   mes: (v) => /^\d{4}-(0[1-9]|1[0-2])$/.test(v),
   min: numero,
   max: numero,
+  orgao: (v) => /^\d+$/.test(v),
+  fornecedor: (v) => /^\d+$/.test(v),
+  ordem: (v) => ORDENS.some((o) => o.id === v),
   comprovante: (v) => v === 'sim' || v === 'nao',
 }
 

@@ -55,10 +55,16 @@ export default function Entidades({ tipo }: { tipo: TipoEntidade }) {
   if (falhou) return <Falha erro={falhou.error} tentar={() => { void cadastro.refetch(); void despesas.refetch() }} />
 
   const maior = Math.max(...linhas.map((l) => l.total), 0)
-  const termo = semAcento(busca.trim())
-  const digitos = termo.replace(/[^0-9a-z]/g, '')
-  const achadas = linhas.filter((l) => semAcento(l.name).includes(termo)
-    || (!!digitos && !!l.documento && semAcento(l.documento).replace(/[^0-9a-z]/g, '').includes(digitos)))
+  const termos = semAcento(busca.trim()).split(/\s+/).filter(Boolean)
+  const achadas = linhas.filter((l) => {
+    if (termos.length === 0) return true
+    const nome = semAcento(l.name)
+    const doc = l.documento ? semAcento(l.documento).replace(/[^0-9a-z]/g, '') : ''
+    return termos.every((t) => {
+      const limpo = t.replace(/[^0-9a-z]/g, '')
+      return nome.includes(t) || (!!limpo && !!doc && /\d/.test(t) && doc.includes(limpo))
+    })
+  })
   const paginas = Math.max(1, Math.ceil(achadas.length / POR_PAGINA))
   const pagina = Math.min(paginas, Math.max(1, Number(params.get('pagina')) || 1))
 
@@ -78,7 +84,7 @@ export default function Entidades({ tipo }: { tipo: TipoEntidade }) {
           placeholder={tipo === 'fornecedor' ? 'Nome, CPF ou CNPJ' : 'Nome do órgão'}
           valor={busca}
           aoMudar={(v) => mudar('busca', v)}
-          className="min-w-60"
+          className="w-full min-w-0 sm:w-auto sm:min-w-60 sm:flex-1"
         />
         <Escolha rotulo="Ordenar por" opcoes={ORDENS} valor={ordem} aoMudar={(v) => mudar('ordem', v === 'nome' ? 'nome' : '')} className="w-full sm:w-52" />
       </div>

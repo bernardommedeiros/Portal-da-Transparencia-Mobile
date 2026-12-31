@@ -10,6 +10,7 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
   const [verificando, setVerificando] = useState(() => token.ler() !== null)
 
   useEffect(() => {
+    let ativo = true
     const expirou = () => {
       setUsuario(null)
       toast.info('Sua sessão terminou. Entre de novo para continuar editando.')
@@ -17,9 +18,15 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     window.addEventListener(EVENTO_SESSAO_EXPIRADA, expirou)
     if (token.ler()) {
       // Token vencido cai no evento acima; falha de rede só deixa a pessoa como visitante.
-      sessaoService.eu().then(setUsuario).catch(() => undefined).finally(() => setVerificando(false))
+      sessaoService.eu()
+        .then((u) => { if (ativo) setUsuario(u) })
+        .catch(() => undefined)
+        .finally(() => { if (ativo) setVerificando(false) })
     }
-    return () => window.removeEventListener(EVENTO_SESSAO_EXPIRADA, expirou)
+    return () => {
+      ativo = false
+      window.removeEventListener(EVENTO_SESSAO_EXPIRADA, expirou)
+    }
   }, [])
 
   const entrar = useCallback(async (email: string, senha: string) => {

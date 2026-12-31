@@ -11,7 +11,7 @@ import { Meses } from '@/components/Meses'
 import { Painel, PainelCarregando } from '@/components/Painel'
 import { Botao } from '@/components/ui/Botao'
 import { Aviso, Falha, Vulto } from '@/components/ui/Estados'
-import { caixaCampo, elo } from '@/components/ui/estilos'
+import { caixaCampo, elo, popoverCls } from '@/components/ui/estilos'
 import { useDespesas } from '@/hooks/dados'
 import { useTitulo } from '@/hooks/useTitulo'
 import { agrupar, limitar, porMes, repartir, somar, type Grupo } from '@/lib/analise'
@@ -20,7 +20,7 @@ import { moeda, plural } from '@/lib/formato'
 import { cn } from '@/lib/utils'
 import type { Despesa, TipoEntidade } from '@/types/api.types'
 
-const INTERVALO_DESTAQUE = 12_000
+const INTERVALO_DESTAQUE = 7_000
 
 const heroi = 'grid lg:grid-cols-[minmax(0,1fr)_min(50vw,calc(100svh-4rem),46rem)]'
 const heroiTexto = 'px-5 py-8 md:px-8 lg:py-10 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pr-12'
@@ -98,7 +98,7 @@ function SeletorDeGrupo({
         </Button>
         <Popover
           placement="bottom start"
-          className="min-w-[min(22rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] rounded-painel bg-esmalte shadow-[0_12px_32px_-8px_rgb(5_25_22/0.35)] transition duration-150 ease-saida entering:-translate-y-1 entering:opacity-0 exiting:pointer-events-none exiting:opacity-0 dark:border dark:border-rejunte"
+          className={cn(popoverCls, 'min-w-[min(22rem,calc(100vw-2rem))]')}
         >
           <ListBox
             items={grupos.map((g, i) => ({ ...g, chave: String(i), parte: partes[i] }))}
@@ -219,7 +219,7 @@ function Abertura({ despesas }: { despesas: Despesa[] }) {
             className="flex rounded-controle border border-rejunte-forte p-1"
           >
             {([['orgao', 'Quem gastou'], ['fornecedor', 'Quem recebeu']] as const).map(([id, nome]) => (
-              <ToggleButton key={id} id={id} className="min-h-10 rounded-[0.3rem] px-3 font-semibold transition-colors hover:bg-lavado selected:bg-tinta selected:text-louca">
+              <ToggleButton key={id} id={id} className="min-h-11 rounded-[0.3rem] px-3 font-semibold transition-colors hover:bg-lavado selected:bg-tinta selected:text-louca">
                 {nome}
               </ToggleButton>
             ))}
@@ -271,7 +271,9 @@ function Detalhes({ despesas }: { despesas: Despesa[] }) {
             Cada despesa mostra <strong>quem gastou</strong> (o órgão), <strong>quem recebeu</strong> (o fornecedor), o valor e a data em que o gasto aconteceu. Quando há comprovante, a nota ou o recibo abre na mesma página.
           </p>
           <p>
-            Hoje, {comComprovante === 0 ? 'nenhuma' : comComprovante.toLocaleString('pt-BR')} das {plural(despesas.length, 'despesa', 'despesas')} tem comprovante anexado.{' '}
+            Hoje, {despesas.length === 1
+              ? (comComprovante === 1 ? 'a única despesa tem comprovante anexado.' : 'a única despesa ainda não tem comprovante anexado.')
+              : `${comComprovante === 0 ? 'nenhuma' : comComprovante.toLocaleString('pt-BR')} das ${plural(despesas.length, 'despesa', 'despesas')} ${comComprovante <= 1 ? 'tem' : 'têm'} comprovante anexado.`}{' '}
             <Link to="/despesas?comprovante=nao" className={elo}>Ver as que estão sem comprovante</Link>
           </p>
         </div>

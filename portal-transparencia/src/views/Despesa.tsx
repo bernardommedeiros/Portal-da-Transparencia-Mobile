@@ -38,6 +38,7 @@ export default function Despesa() {
   if (!despesa) return <NaoEncontrada />
 
   const doOrgao = despesas.filter((d) => d.orgao_id === despesa.orgao_id)
+  const totalOrgao = somar(doOrgao)
   const parecidas = despesas.filter((d) => d.descricao === despesa.descricao)
 
   const enviarLink = async () => {
@@ -50,7 +51,7 @@ export default function Despesa() {
 
   return (
     <article style={vestir(despesa.orgao)}>
-      <header className="bg-(--cor) text-(--cor-t)">
+      <header className="overflow-hidden bg-(--cor) text-(--cor-t)">
         <div className="faixa flex items-stretch justify-between gap-8">
           <div className="py-6 lg:py-10">
             <Link to="/despesas" className="-ml-1 inline-flex min-h-11 items-center gap-2 rounded-controle px-1 font-semibold underline-offset-4 hover:underline focus-visible:outline-current">
@@ -69,7 +70,7 @@ export default function Despesa() {
             <dt>Quem gastou</dt>
             <dd className="-mt-4 sm:mt-0">
               <Link to={`/orgaos/${despesa.orgao_id}`} className="text-lg font-semibold underline decoration-rejunte-forte underline-offset-4 hover:decoration-2">{despesa.orgao.name}</Link>
-              <p className="mt-1 text-tinta-media">Este gasto é {porcento(Number(despesa.valor) / somar(doOrgao))} do total do órgão.</p>
+              <p className="mt-1 text-tinta-media">Este gasto é {porcento(totalOrgao ? Number(despesa.valor) / totalOrgao : 0)} do total do órgão.</p>
             </dd>
             <dt>Quem recebeu</dt>
             <dd className="-mt-4 sm:mt-0">

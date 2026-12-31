@@ -20,8 +20,9 @@ interface Props {
 
 /** Cem azulejos: cada um vale 1% do total. A lista ao lado traz os mesmos números em texto. */
 export function Painel({ grupos, divisao, ativo, aoApontar, aoAbrir, className }: Props) {
-  const dono = useMemo(() => repartir(grupos).flatMap((n, i) => Array<number>(n).fill(i)), [grupos])
-  const resumo = repartir(grupos).map((n, i) => `${grupos[i].nome}: ${n}`).join('; ')
+  const partes = useMemo(() => repartir(grupos), [grupos])
+  const dono = useMemo(() => partes.flatMap((n, i) => Array<number>(n).fill(i)), [partes])
+  const resumo = partes.map((n, i) => `${grupos[i].nome}: ${n}`).join('; ')
 
   return (
     <div
