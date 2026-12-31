@@ -1,6 +1,7 @@
 import type { Orgao } from '@/types/api.types'
 
-/** Contrato de `POST /assistente/perguntas`. Os números vêm prontos das consultas; o texto só os explica. */
+/** Contrato de `POST /assistente/perguntas`. Os números vêm prontos das consultas; o texto só os explica.
+ * Nos quadros, `rota` sempre vem da API, mas `lerResposta` retira a que o app não pode abrir. */
 
 export type Quem = { tipo: 'orgao' | 'fornecedor'; id: number; nome: string } & Pick<Orgao, 'cor' | 'motivo'>
 
@@ -31,7 +32,7 @@ export interface ItemDeRanking {
   total: number
   /** Parte do total, de 0 a 1. */
   fracao: number
-  rota: string
+  rota?: string
 }
 
 export interface DespesaCitada {
@@ -41,7 +42,7 @@ export interface DespesaCitada {
   data: string
   orgao: Quem
   fornecedor: string
-  rota: string
+  rota?: string
 }
 
 export interface LadoDaComparacao {
@@ -49,7 +50,7 @@ export interface LadoDaComparacao {
   quem?: Quem
   total: number
   quantidade: number
-  rota: string
+  rota?: string
 }
 
 export type Quadro =
@@ -57,7 +58,7 @@ export type Quadro =
   | { tipo: 'ranking'; itens: ItemDeRanking[] }
   | { tipo: 'despesas'; quantidade: number; soma: number; itens: DespesaCitada[] }
   | { tipo: 'comparacao'; lados: [LadoDaComparacao, LadoDaComparacao] }
-  | { tipo: 'meses'; meses: { mes: string; total: number; rota: string }[] }
+  | { tipo: 'meses'; meses: { mes: string; total: number; rota?: string }[] }
 
 export interface Resposta {
   texto: string
@@ -69,6 +70,8 @@ export interface Resposta {
   sugestoes: string[]
   contexto?: Contexto
 }
+
+export type CodigoDeErro = 'limite_visitante' | 'limite_visitante_dia' | 'cota_minuto' | 'cota_dia' | 'ocupado' | 'indisponivel'
 
 export interface Pergunta {
   pergunta: string

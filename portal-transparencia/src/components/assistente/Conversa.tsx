@@ -5,18 +5,15 @@ import { Link } from 'react-router-dom'
 import { QuadroDaResposta } from '@/components/assistente/Quadros'
 import { botao, caixaCampo } from '@/components/ui/estilos'
 import { type Assistente, type Troca, useAssistente } from '@/hooks/useAssistente'
+import { PERGUNTAS_FIXAS } from '@/lib/assistente'
 import { MOTIVOS } from '@/lib/azulejo'
 import { DEMONSTRACAO } from '@/lib/demonstracao'
 import { cn } from '@/lib/utils'
 
 const LIMITE = 500
 
-const INICIAIS = [
-  'Qual órgão mais gastou nos últimos 12 meses?',
-  'Quais foram as 5 maiores despesas?',
-  'Quem mais recebeu dinheiro público?',
-  'Como foram os gastos mês a mês?',
-]
+/** Limites que só voltam amanhã: perguntar de novo daria no mesmo. */
+const SO_AMANHA = ['cota_dia', 'limite_visitante_dia']
 
 const icone = 'flex size-11 shrink-0 items-center justify-center rounded-controle hover:bg-lavado pressed:bg-rejunte'
 
@@ -49,7 +46,7 @@ function Consultando() {
 }
 
 function Resposta({ troca, ultima, assistente }: { troca: Troca; ultima: boolean; assistente: Assistente }) {
-  const { resposta, erro, tentarDeNovo, retirados, pergunta } = troca
+  const { resposta, erro, codigo, retirados, pergunta } = troca
   const { fechar, perguntar, esperando } = assistente
   const sair = () => fechar(true)
 
@@ -69,11 +66,14 @@ function Resposta({ troca, ultima, assistente }: { troca: Troca; ultima: boolean
           <p className="font-semibold">{erro}</p>
           <p className="mt-1 text-tinta-media">As telas do portal continuam funcionando.</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {ultima && tentarDeNovo && <Button onPress={() => perguntar(pergunta)} className={botao('principal')}>Perguntar de novo</Button>}
+            {ultima && !SO_AMANHA.includes(codigo ?? '') && <Button onPress={() => perguntar(pergunta)} className={botao('principal')}>Perguntar de novo</Button>}
             <Link to="/despesas" onClick={sair} className={botao('contorno')}>Buscar em Despesas</Link>
           </div>
         </div>
       )}
+
+      {/* Estas a API responde sem IA. */}
+      {codigo === 'cota_dia' && ultima && <Sugestoes textos={PERGUNTAS_FIXAS} aoEscolher={perguntar} />}
 
       {resposta && (
         <article className="overflow-hidden rounded-painel border bg-esmalte">
@@ -81,12 +81,14 @@ function Resposta({ troca, ultima, assistente }: { troca: Troca; ultima: boolean
             <p className="text-[1.0625rem] leading-normal wrap-anywhere">{resposta.texto}</p>
             {resposta.quadro && <QuadroDaResposta quadro={resposta.quadro} aoSair={sair} />}
           </div>
-          {resposta.recorte.length > 0 && (
+          {(resposta.recorte.length > 0 || resposta.conferir) && (
             <footer className="border-t bg-louca px-4 py-2.5">
-              <p className="flex items-start gap-2 text-sm text-tinta-media">
-                <FunnelSimpleIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
-                <span><span className="font-semibold text-tinta">Consultado:</span> {resposta.recorte.join(' · ')}</span>
-              </p>
+              {resposta.recorte.length > 0 && (
+                <p className="flex items-start gap-2 text-sm text-tinta-media">
+                  <FunnelSimpleIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+                  <span><span className="font-semibold text-tinta">Consultado:</span> {resposta.recorte.join(' · ')}</span>
+                </p>
+              )}
               {resposta.conferir && (
                 <Link to={resposta.conferir.rota} onClick={sair} className="mt-0.5 inline-flex min-h-11 items-center gap-1.5 font-semibold underline decoration-rejunte-forte underline-offset-4 hover:decoration-tinta">
                   {resposta.conferir.rotulo}<ArrowRightIcon aria-hidden weight="bold" className="size-4" />
@@ -132,7 +134,7 @@ function Campo({ assistente: { perguntar, esperando } }: { assistente: Assistent
       <p id="assistente-aviso" className="mt-2 text-sm leading-snug text-tinta-media">
         {DEMONSTRACAO
           ? 'Demonstração: respostas preparadas, sem IA, com dados fictícios.'
-          : 'Respostas feitas por IA podem ter erros: confira no portal. Não escreva CPF nem outros dados pessoais.'}
+          : 'Não escreva dados pessoais: a pergunta vai para o Google (Gemini), que pode usá-la e revisá-la. A IA pode errar; confira os números.'}
       </p>
     </form>
   )
@@ -191,7 +193,7 @@ export default function Conversa() {
                 <div className="flex min-h-full flex-col justify-end">
                   <h3 className="text-[1.75rem]">O que você quer saber sobre os gastos?</h3>
                   <p className="mt-3 mb-6 text-tinta-media">Pergunte com suas palavras. A resposta traz os números registrados no portal e o caminho para você conferir.</p>
-                  <Sugestoes textos={INICIAIS} aoEscolher={perguntar} />
+                  <Sugestoes textos={PERGUNTAS_FIXAS.slice(0, 4)} aoEscolher={perguntar} />
                 </div>
               ) : (
                 <ol role="log" aria-label="Conversa" className="space-y-8 pb-4">

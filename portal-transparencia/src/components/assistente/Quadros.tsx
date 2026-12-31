@@ -8,7 +8,13 @@ import type { Quadro } from '@/types/assistente.types'
 type De<T extends Quadro['tipo']> = Extract<Quadro, { tipo: T }>
 interface Props<T extends Quadro['tipo']> { quadro: De<T>; aoSair: () => void }
 
-const linha = '-mx-2 flex min-h-11 items-center gap-3 rounded-controle px-2 py-1.5 transition-colors hover:bg-lavado'
+const linha = '-mx-2 flex min-h-11 items-center gap-3 rounded-controle px-2 py-1.5 transition-colors [a&]:hover:bg-lavado'
+
+/** `lerResposta` tira a rota que o app não abre; o conteúdo continua, sem o link. */
+function Elo({ rota, aoSair, className, rotulo, children }: { rota?: string; aoSair: () => void; className: string; rotulo?: string; children: ReactNode }) {
+  if (rota) return <Link to={rota} onClick={aoSair} aria-label={rotulo} className={className}>{children}</Link>
+  return <div className={className}>{rotulo && <span className="sr-only">{rotulo}</span>}{children}</div>
+}
 
 function Total({ quadro: { total, quantidade, media } }: Props<'total'>) {
   return (
@@ -24,12 +30,12 @@ function Total({ quadro: { total, quantidade, media } }: Props<'total'>) {
 }
 
 function Ranking({ quadro: { itens }, aoSair }: Props<'ranking'>) {
-  const maior = Math.max(...itens.map((i) => i.total))
+  const maior = Math.max(...itens.map((i) => i.total), 1)
   return (
     <ol className="space-y-1">
       {itens.map((i) => (
         <li key={i.quem.id}>
-          <Link to={i.rota} onClick={aoSair} className={linha}>
+          <Elo rota={i.rota} aoSair={aoSair} className={linha}>
             <Azulejo de={i.quem} className="size-9" />
             <span className="min-w-0 flex-1">
               <span className="flex items-baseline justify-between gap-3 leading-tight">
@@ -43,7 +49,7 @@ function Ranking({ quadro: { itens }, aoSair }: Props<'ranking'>) {
                 <span className="numeros w-11 text-right text-sm text-tinta-media">{porcento(i.fracao)}</span>
               </span>
             </span>
-          </Link>
+          </Elo>
         </li>
       ))}
     </ol>
@@ -56,7 +62,7 @@ function Lista({ quadro: { itens, quantidade }, aoSair }: Props<'despesas'>) {
       <ul className="divide-y">
         {itens.map((d) => (
           <li key={d.id}>
-            <Link to={d.rota} onClick={aoSair} className={linha}>
+            <Elo rota={d.rota} aoSair={aoSair} className={linha}>
               <Azulejo de={d.orgao} className="size-9" />
               <span className="min-w-0 flex-1 leading-tight">
                 <span className="flex items-baseline justify-between gap-3">
@@ -65,7 +71,7 @@ function Lista({ quadro: { itens, quantidade }, aoSair }: Props<'despesas'>) {
                 </span>
                 <span className="mt-0.5 block text-sm text-tinta-media">{d.orgao.nome} · {data(d.data)}</span>
               </span>
-            </Link>
+            </Elo>
           </li>
         ))}
       </ul>
@@ -78,9 +84,9 @@ function Comparacao({ quadro: { lados }, aoSair }: Props<'comparacao'>) {
   const maior = Math.max(...lados.map((l) => l.total), 1)
   return (
     <ul className="space-y-1">
-      {lados.map((l) => (
-        <li key={l.nome}>
-          <Link to={l.rota} onClick={aoSair} className={linha}>
+      {lados.map((l, i) => (
+        <li key={i}>
+          <Elo rota={l.rota} aoSair={aoSair} className={linha}>
             {l.quem && <Azulejo de={l.quem} className="size-11" />}
             <span className="min-w-0 flex-1">
               <span className="block leading-tight font-semibold">{l.nome}</span>
@@ -92,7 +98,7 @@ function Comparacao({ quadro: { lados }, aoSair }: Props<'comparacao'>) {
                 <span className="block h-full" style={{ width: `${(l.total / maior) * 100}%`, background: l.quem ? `var(--az-${identidade(l.quem).cor})` : 'var(--tinta)' }} />
               </span>
             </span>
-          </Link>
+          </Elo>
         </li>
       ))}
     </ul>
@@ -100,15 +106,15 @@ function Comparacao({ quadro: { lados }, aoSair }: Props<'comparacao'>) {
 }
 
 function PorMes({ quadro: { meses }, aoSair }: Props<'meses'>) {
-  const maior = Math.max(...meses.map((m) => m.total))
+  const maior = Math.max(...meses.map((m) => m.total), 1)
   return (
-    <ol className="flex h-36 items-stretch gap-1">
+    <ol className="flex h-36 items-stretch gap-1 overflow-x-auto">
       {meses.map((m) => (
-        <li key={m.mes} className="min-w-0 flex-1">
-          <Link to={m.rota} onClick={aoSair} aria-label={`${nomeMes(m.mes)}: ${moeda(m.total)}`} className="flex h-full flex-col justify-end hover:opacity-75">
+        <li key={m.mes} className="min-w-5 flex-1">
+          <Elo rota={m.rota} aoSair={aoSair} rotulo={`${nomeMes(m.mes)}: ${moeda(m.total)}`} className="flex h-full flex-col justify-end [a&]:hover:opacity-75">
             <span aria-hidden className="block min-h-[3px] rounded-t bg-tinta" style={{ height: `${(m.total / maior) * 84}%`, opacity: m.total === maior ? 1 : 0.45 }} />
             <span aria-hidden className="border-t border-rejunte-forte pt-1 text-center text-[0.6875rem] text-tinta-media">{mesCurto(m.mes)}</span>
-          </Link>
+          </Elo>
         </li>
       ))}
     </ol>

@@ -1,13 +1,20 @@
+import { useQuery } from '@tanstack/react-query'
 import { lazy, Suspense, useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
+import { toast } from 'sonner'
+import { LimiteDeErro } from '@/components/LimiteDeErro'
 import { AssistenteContext, ID_DO_BOTAO, type Troca } from '@/hooks/useAssistente'
 import { esconderDadosPessoais } from '@/lib/dadosPessoais'
 import { DEMONSTRACAO } from '@/lib/demonstracao'
-import { assistenteService, mensagemDoAssistente, semCota } from '@/services/assistente'
+import { assistenteService, erroDoAssistente } from '@/services/assistente'
 
 const Conversa = lazy(() => import('@/components/assistente/Conversa'))
 
 /** A conversa vive só na memória: recarregar a página a apaga. */
-function Provider({ children }: { children: ReactNode }) {
+export function AssistenteProvider({ children }: { children: ReactNode }) {
+  // Pergunta uma vez por visita, em paralelo com a tela. Até a resposta, e sem ela, não há entrada para o assistente.
+  const { data: ativo = DEMONSTRACAO } = useQuery({
+    queryKey: ['assistente'], queryFn: assistenteService.estaAtivo, enabled: !DEMONSTRACAO, staleTime: Infinity, gcTime: Infinity,
+  })
   const [aberto, setAberto] = useState(false)
   const [saiuPorLink, setSaiuPorLink] = useState(false)
   const [trocas, setTrocas] = useState<Troca[]>([])
@@ -29,7 +36,10 @@ function Provider({ children }: { children: ReactNode }) {
       if (!controle.signal.aborted) setTrocas((atuais) => atuais.map((t) => (t.id === id ? { ...t, ...fim } : t)))
     }
     assistenteService.perguntar({ pergunta, contexto }, controle.signal)
-      .then((resposta) => concluir({ resposta }), (erro: unknown) => concluir({ erro: mensagemDoAssistente(erro), tentarDeNovo: !semCota(erro) }))
+      .then((resposta) => concluir({ resposta }), (falha: unknown) => {
+        const { mensagem: erro, codigo } = erroDoAssistente(falha)
+        concluir({ erro, codigo })
+      })
   }, [trocas, esperando])
 
   const valor = useMemo(() => ({
@@ -45,15 +55,20 @@ function Provider({ children }: { children: ReactNode }) {
     recomecar: () => { pedido.current?.abort(); setTrocas([]) },
   }), [aberto, trocas, esperando, saiuPorLink, perguntar])
 
+  const naoAbriu = () => {
+    valor.recomecar()
+    setAberto(false)
+    toast.error('Não conseguimos abrir a conversa. Recarregue a página e tente de novo.', { id: 'conversa' })
+  }
+
   return (
-    <AssistenteContext value={valor}>
+    <AssistenteContext value={ativo ? valor : null}>
       {children}
-      <Suspense>{(aberto || trocas.length > 0) && <Conversa />}</Suspense>
+      {ativo && (
+        <LimiteDeErro endereco={String(aberto)} aoFalhar={naoAbriu}>
+          <Suspense>{(aberto || trocas.length > 0) && <Conversa />}</Suspense>
+        </LimiteDeErro>
+      )}
     </AssistenteContext>
   )
-}
-
-/** Protótipo: por enquanto só a demonstração tem quem responda. */
-export function AssistenteProvider({ children }: { children: ReactNode }) {
-  return DEMONSTRACAO ? <Provider>{children}</Provider> : children
 }

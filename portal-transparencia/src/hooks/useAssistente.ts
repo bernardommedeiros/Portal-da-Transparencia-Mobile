@@ -1,5 +1,5 @@
 import { createContext, use } from 'react'
-import type { Resposta } from '@/types/assistente.types'
+import type { CodigoDeErro, Resposta } from '@/types/assistente.types'
 
 export interface Troca {
   id: number
@@ -8,8 +8,7 @@ export interface Troca {
   retirados: string[]
   resposta?: Resposta
   erro?: string
-  /** Falso quando o limite acabou: perguntar de novo daria no mesmo. */
-  tentarDeNovo?: boolean
+  codigo?: CodigoDeErro
 }
 
 export interface Assistente {

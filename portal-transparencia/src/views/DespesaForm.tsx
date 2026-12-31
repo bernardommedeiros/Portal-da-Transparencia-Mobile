@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { Azulejo } from '@/components/Azulejo'
 import { Botao } from '@/components/ui/Botao'
 import { BuscaOpcao, CampoData, CampoMoeda, CampoTexto } from '@/components/ui/Campos'

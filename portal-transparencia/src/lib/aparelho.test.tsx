@@ -7,11 +7,13 @@ import { act, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { comprovanteService } from '@/services/portal'
 import { abrir } from '@/test/abrir'
-import { novaDespesa, usarApiFalsa } from '@/test/apiFalsa'
+import { novaDespesa, peloContrato, usarApiFalsa } from '@/test/apiFalsa'
 
 vi.mock('@capacitor/app', () => ({ App: { addListener: vi.fn(), minimizeApp: vi.fn() } }))
 vi.mock('@capacitor/file-viewer', () => ({ FileViewer: { openDocumentFromLocalPath: vi.fn() } }))
 vi.mock('@capacitor/filesystem', () => ({ Filesystem: { writeFile: vi.fn() }, Directory: { Cache: 'CACHE' } }))
+// O elemento do NumberFlow depende de APIs do navegador que o jsdom não tem.
+vi.mock('@number-flow/react', () => ({ default: ({ value }: { value: number }) => <span>{value}</span> }))
 vi.mock('@capacitor/share', () => ({ Share: { share: vi.fn() } }))
 
 let voltar: (evento: { canGoBack: boolean }) => void
@@ -68,6 +70,22 @@ it('usa o botão voltar para fechar a janela, voltar de tela e só então sair',
   expect(App.minimizeApp).not.toHaveBeenCalled()
   voltar({ canGoBack: false })
   expect(App.minimizeApp).toHaveBeenCalledOnce()
+})
+
+it.each([
+  ['do topo', '/despesas', 'Perguntar ao portal'],
+  ['do início', '/', 'Quanto foi gasto com merenda?'],
+])('usa o botão voltar para fechar a conversa e devolve o foco ao botão %s', async (_, rota, nome) => {
+  usarApiFalsa([novaDespesa(1)], peloContrato)
+  const historico = vi.spyOn(window.history, 'back').mockImplementation(() => undefined)
+  const pessoa = abrir(rota)
+  const botao = await screen.findByRole('button', { name: nome })
+  await pessoa.click(botao)
+  expect(await screen.findByRole('dialog', { name: 'Pergunte ao portal' })).toBeVisible()
+  act(() => voltar({ canGoBack: true }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  await waitFor(() => expect(botao).toHaveFocus())
+  expect(historico).not.toHaveBeenCalled()
 })
 
 it('entrega a planilha pela folha de compartilhar', async () => {

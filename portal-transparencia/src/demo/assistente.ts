@@ -1,4 +1,5 @@
 import { agrupar, somar } from '@/lib/analise'
+import { PERGUNTAS_FIXAS } from '@/lib/assistente'
 import { filtrarDespesas, ordenarDespesas } from '@/lib/filtros'
 import { chaveMes, moeda, nomeMes, plural, porcento, semAcento } from '@/lib/formato'
 import type { Despesa } from '@/types/api.types'
@@ -24,12 +25,7 @@ const COMUNS = new Set(`a o as os um uma uns de do da dos das em no na nos nas e
   gasto gastos gastou gastaram gastar gasta despesa despesas compra compras valor valores total totais dinheiro publico publica publicos reais custou custo soma somou
   recebeu receberam recebe receber pago pagos pagou pagamento foi portal registrado registrada registrados registradas periodo inteiro geral entre cada houve`.split(/\s+/))
 
-export const SUGESTOES = [
-  'Qual órgão mais gastou nos últimos 12 meses?',
-  'Quais foram as 5 maiores despesas?',
-  'Quem mais recebeu dinheiro público?',
-  'Como foram os gastos mês a mês?',
-]
+export const SUGESTOES = PERGUNTAS_FIXAS.slice(0, 4)
 
 const anoMes = (ano: number, mes: number) => chaveMes(new Date(ano, mes - 1, 1))
 
