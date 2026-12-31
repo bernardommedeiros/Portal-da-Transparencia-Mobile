@@ -76,12 +76,13 @@ export default function Despesas() {
   ].filter((e): e is [string, string] => !!e[1])
 
   const todos = (nome: string): Opcao => ({ id: TODOS, nome })
+  // `de` e `ate` vêm dos links do assistente: escolher um mês aqui troca o período, em vez de cruzar os dois.
   const escolha = (chave: string, rotulo: string, opcoes: Opcao[]) => (
     <Escolha
       rotulo={rotulo}
       opcoes={opcoes}
       valor={params.get(chave) ?? TODOS}
-      aoMudar={(v) => mudar({ [chave]: v === TODOS ? null : String(v) })}
+      aoMudar={(v) => mudar({ ...(chave === 'mes' && { de: null, ate: null }), [chave]: v === TODOS ? null : String(v) })}
     />
   )
 
