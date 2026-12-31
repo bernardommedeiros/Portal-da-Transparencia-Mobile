@@ -107,16 +107,16 @@ export default function Despesas() {
           <div className="sticky top-24 flex flex-col gap-5">{filtros}</div>
         </aside>
 
-        <div>
-          <div className="flex flex-wrap items-end gap-3">
+        <div className="min-w-0">
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-end gap-3 sm:flex sm:flex-wrap">
             <CampoBusca
               rotulo="Buscar despesas"
               placeholder="Descrição, órgão ou fornecedor"
               valor={params.get('busca') ?? ''}
               aoMudar={(v) => mudar({ busca: v })}
-              className="min-w-full sm:min-w-64"
+              className="col-span-2 w-full min-w-0 sm:min-w-64 sm:flex-1"
             />
-            <Botao variante="contorno" onPress={() => setFiltrosAbertos(true)} className="flex-1 sm:flex-none lg:hidden">
+            <Botao variante="contorno" onPress={() => setFiltrosAbertos(true)} className="shrink-0 px-3 sm:px-4 lg:hidden">
               <FadersHorizontalIcon aria-hidden className="size-5" />Filtros{etiquetas.length > 0 && ` (${etiquetas.length})`}
             </Botao>
             <Escolha
@@ -124,7 +124,7 @@ export default function Despesas() {
               opcoes={ORDENS}
               valor={ordem}
               aoMudar={(v) => mudar({ ordem: v === 'recente' ? null : String(v) })}
-              className="flex-1 sm:w-48 sm:flex-none"
+              className="min-w-0 sm:w-48 sm:flex-none"
             />
           </div>
 
@@ -132,12 +132,12 @@ export default function Despesas() {
             <ul aria-label="Filtros aplicados" className="mt-4 flex flex-wrap gap-2">
               {etiquetas.map(([chave, texto]) => (
                 <li key={chave}>
-                  <Button aria-label={`Remover filtro: ${texto}`} onPress={() => mudar({ [chave]: null })} className="flex min-h-9 items-center gap-2 rounded-full bg-lavado py-1 pr-2.5 pl-3.5 text-left text-sm font-semibold hover:bg-rejunte">
+                  <Button aria-label={`Remover filtro: ${texto}`} onPress={() => mudar({ [chave]: null })} className="flex min-h-10 items-center gap-2 rounded-full bg-lavado py-1 pr-2.5 pl-3.5 text-left text-sm font-semibold hover:bg-rejunte sm:min-h-9">
                     {texto}<XIcon aria-hidden weight="bold" className="size-3.5 shrink-0" />
                   </Button>
                 </li>
               ))}
-              <li><Button onPress={limpar} className="min-h-9 rounded-full px-3 text-sm font-semibold underline underline-offset-4 hover:bg-lavado">Limpar filtros</Button></li>
+              <li><Button onPress={limpar} className="min-h-10 rounded-full px-3 text-sm font-semibold underline underline-offset-4 hover:bg-lavado sm:min-h-9">Limpar filtros</Button></li>
             </ul>
           )}
 

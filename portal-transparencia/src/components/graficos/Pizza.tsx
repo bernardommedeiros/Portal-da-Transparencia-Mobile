@@ -41,7 +41,7 @@ export function Pizza({ grupos, tipo }: { grupos: Grupo[]; tipo: TipoEntidade })
   return (
     <div className="grid items-center gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       <Revestimentos grupos={grupos} prefixo={prefixo} />
-      <div role="img" aria-label={`Gráfico de pizza. ${grupos.map((g) => `${g.nome}: ${porcento(g.total / total)}`).join('; ')}.`} className="mx-auto h-72 w-full max-w-88">
+      <div role="img" aria-label={`Gráfico de pizza. ${grupos.map((g) => `${g.nome}: ${porcento(total ? g.total / total : 0)}`).join('; ')}.`} className="mx-auto h-72 w-full max-w-88">
         <ResponsivePie
           data={dados}
           margin={{ top: 26, right: 40, bottom: 26, left: 40 }}
@@ -53,7 +53,7 @@ export function Pizza({ grupos, tipo }: { grupos: Grupo[]; tipo: TipoEntidade })
           colors={(d) => `url(#${prefixo}-${d.id})`}
           borderColor={cores.louca}
           enableArcLinkLabels={false}
-          arcLabel={(d) => porcento(d.value / total)}
+          arcLabel={(d) => porcento(total ? d.value / total : 0)}
           arcLabelsRadiusOffset={1.2}
           arcLabelsSkipAngle={16}
           arcLabelsTextColor={cores.tinta}

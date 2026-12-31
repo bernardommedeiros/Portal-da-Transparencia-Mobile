@@ -23,3 +23,7 @@ export const elo = 'font-semibold underline decoration-rejunte-forte underline-o
 export const caixaCampo =
   'min-h-11 w-full rounded-controle border border-rejunte-forte bg-esmalte px-3 text-base text-tinta placeholder:text-tinta-media ' +
   'transition-colors hover:border-tinta invalid:border-perigo disabled:opacity-50'
+
+export const popoverCls =
+  'min-w-(--trigger-width) max-w-[calc(100vw-2rem)] rounded-painel bg-esmalte shadow-[0_12px_32px_-8px_rgb(5_25_22/0.35)] ' +
+  'transition duration-150 ease-saida entering:-translate-y-1 entering:opacity-0 exiting:pointer-events-none exiting:opacity-0 dark:border dark:border-rejunte'

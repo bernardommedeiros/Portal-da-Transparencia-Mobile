@@ -78,18 +78,18 @@ it('avança automaticamente, respeita escolha manual, menu aberto, aba oculta e 
     expect(seletor).toHaveTextContent('Secretaria de Saúde')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/75/)
 
-    act(() => { vi.advanceTimersByTime(12_000) })
+    act(() => { vi.advanceTimersByTime(7_000) })
     expect(seletor).toHaveTextContent('Secretaria de Educação')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/25/)
 
-    act(() => { vi.advanceTimersByTime(12_000) })
+    act(() => { vi.advanceTimersByTime(7_000) })
     expect(seletor).toHaveTextContent('Secretaria de Saúde')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/75/)
 
     // Pausa com aba oculta.
     Object.defineProperty(document, 'hidden', { configurable: true, value: true })
     act(() => { document.dispatchEvent(new Event('visibilitychange')) })
-    act(() => { vi.advanceTimersByTime(12_000) })
+    act(() => { vi.advanceTimersByTime(7_000) })
     expect(seletor).toHaveTextContent('Secretaria de Saúde')
     Object.defineProperty(document, 'hidden', { configurable: true, value: false })
     act(() => { document.dispatchEvent(new Event('visibilitychange')) })
@@ -97,12 +97,12 @@ it('avança automaticamente, respeita escolha manual, menu aberto, aba oculta e 
     // Pausa com o seletor aberto.
     await pessoa.click(seletor)
     expect(await screen.findByRole('listbox')).toBeVisible()
-    act(() => { vi.advanceTimersByTime(12_000) })
+    act(() => { vi.advanceTimersByTime(7_000) })
     expect(seletor).toHaveTextContent('Secretaria de Saúde')
 
     // Após escolha manual, mantém a entidade selecionada mesmo depois do intervalo.
     await pessoa.click(await screen.findByRole('option', { name: /Secretaria de Educação/ }))
-    act(() => { vi.advanceTimersByTime(12_000) })
+    act(() => { vi.advanceTimersByTime(7_000) })
     expect(seletor).toHaveTextContent('Secretaria de Educação')
   } finally {
     Object.defineProperty(document, 'hidden', { configurable: true, value: false })
@@ -117,7 +117,7 @@ it('não gira automaticamente quando reduzir movimento está ligado', async () =
     usarApiFalsa([novaDespesa(1, { valor: '750.00' }), novaDespesa(2, { orgao_id: 2, valor: '250.00' })])
     abrir('/')
     const seletor = await screen.findByRole('button', { name: /Escolher órgão/ })
-    act(() => { vi.advanceTimersByTime(24_000) })
+    act(() => { vi.advanceTimersByTime(14_000) })
     expect(seletor).toHaveTextContent('Secretaria de Saúde')
   } finally {
     vi.useRealTimers()

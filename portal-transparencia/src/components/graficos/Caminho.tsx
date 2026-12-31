@@ -18,6 +18,7 @@ export function Caminho({ fluxos }: { fluxos: Fluxo[] }) {
 
 /** No celular os fios do diagrama ficariam finos demais; os maiores caminhos viram uma lista. */
 function Maiores({ fluxos }: { fluxos: Fluxo[] }) {
+  if (fluxos.length === 0) return null
   const maximo = fluxos[0].total
   return (
     <ol className="space-y-5">
@@ -37,6 +38,7 @@ function Maiores({ fluxos }: { fluxos: Fluxo[] }) {
 function Diagrama({ fluxos }: { fluxos: Fluxo[] }) {
   const cores = useCores()
   const parado = useReducedMotion()
+  if (fluxos.length === 0) return null
   const nos = new Map(fluxos.flatMap((f) => [
     // Só quem gasta tem cor aqui. Colorir os dois lados daria a mesma cor a um órgão e a um fornecedor.
     [chave('de', f.de), { id: chave('de', f.de), nome: nomeDe(f.de, 'órgãos'), cor: cores.azulejo(identidade(f.de).cor) }],

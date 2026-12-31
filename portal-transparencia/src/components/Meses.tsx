@@ -12,8 +12,9 @@ interface Props {
 
 /** Colunas dos últimos doze meses. Cada uma leva às despesas daquele mês. */
 export function Meses({ meses, filtro }: Props) {
-  const maior = meses.reduce((m, x) => (x.total > m.total ? x : m), meses[0])
   const [apontado, setApontado] = useState<string>()
+  if (meses.length === 0) return null
+  const maior = meses.reduce((m, x) => (x.total > m.total ? x : m), meses[0])
   const foco = meses.find((m) => m.mes === apontado)
   const atual = meses.at(-1)?.mes
 

@@ -80,7 +80,7 @@ function Formulario({ despesa, orgaos, fornecedores }: Props) {
       fornecedor_id: despesa?.fornecedor_id,
       valor: despesa ? Number(despesa.valor) : undefined,
       // Começa vazia: já vir com hoje faria um gasto antigo cair no mês errado sem ninguém notar.
-      data_despesa: despesa?.data_despesa ?? '',
+      data_despesa: despesa?.data_despesa?.slice(0, 10) ?? '',
     },
   })
   useGuardarRascunho(getValues)

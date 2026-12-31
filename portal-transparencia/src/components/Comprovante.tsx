@@ -10,7 +10,7 @@ import { botao } from '@/components/ui/estilos'
 import { Confirmar } from '@/components/ui/Janela'
 import { useSalvar } from '@/hooks/dados'
 import { useSessao } from '@/hooks/useSessao'
-import { abrirNoAparelho, noAparelho } from '@/lib/aparelho'
+import { abrirNoAparelho, desistiu, noAparelho } from '@/lib/aparelho'
 import { mensagemDeErro } from '@/services/api'
 import { comprovanteService } from '@/services/portal'
 import type { Despesa } from '@/types/api.types'
@@ -117,7 +117,7 @@ function Enviar({ id, trocar }: { id: number; trocar: boolean }) {
       const blob = await (await fetch(foto.webPath)).blob()
       receber(new File([blob], `comprovante-${id}.jpg`, { type: 'image/jpeg' }))
     } catch (e) {
-      if (!(e instanceof Error && /cancel/i.test(e.message))) toast.error('Não conseguimos abrir a câmera. Confira a permissão nos ajustes do aparelho.')
+      if (!desistiu(e)) toast.error('Não conseguimos abrir a câmera. Confira a permissão nos ajustes do aparelho.')
     }
   }
 

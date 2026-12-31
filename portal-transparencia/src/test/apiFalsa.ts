@@ -24,8 +24,10 @@ export function novaDespesa(id: number, dados: Partial<Despesa> = {}): Despesa {
 /** Responde como a API Laravel, com um banco em memória novo a cada chamada. */
 export function usarApiFalsa(despesasIniciais: Despesa[]) {
   const db: Record<string, { id: number }[]> = {
-    despesas: [...despesasIniciais], orgaos: structuredClone(orgaos), fornecedores: structuredClone(fornecedores),
+    despesas: structuredClone(despesasIniciais), orgaos: structuredClone(orgaos), fornecedores: structuredClone(fornecedores),
   }
+  const arquivos = new Map<number, Blob>()
+  let envios = 0
 
   const responder = (config: InternalAxiosRequestConfig, status: number, data: unknown = null) => {
     const resposta = { data, status, statusText: '', headers: {}, config }
@@ -34,7 +36,7 @@ export function usarApiFalsa(despesasIniciais: Despesa[]) {
   }
 
   api.defaults.adapter = async (config) => {
-    const [, recurso, idTexto] = config.url!.split('/')
+    const [, recurso, idTexto, subrecurso] = config.url!.split('/')
     const id = Number(idTexto)
     const corpo = typeof config.data === 'string' ? JSON.parse(config.data) : config.data
     const logado = config.headers.Authorization === 'Bearer valido'
@@ -48,16 +50,57 @@ export function usarApiFalsa(despesasIniciais: Despesa[]) {
     if (recurso === 'me') return responder(config, 200, usuario)
     if (recurso === 'logout') return responder(config, 204)
 
+    if (recurso === 'despesas' && subrecurso === 'comprovante') {
+      const despesa = (db.despesas as Despesa[]).find((d) => d.id === id)
+      if (!despesa) return responder(config, 404, { message: 'Registro não encontrado.' })
+      if (config.method === 'get') {
+        const arquivo = arquivos.get(id)
+        return arquivo ? responder(config, 200, arquivo) : responder(config, 404, { message: 'Registro não encontrado.' })
+      }
+      if (config.method === 'post') {
+        const arquivo = (config.data as FormData).get('file') as File
+        arquivos.set(id, arquivo)
+        despesa.comprovante_path = `teste/${++envios}-${arquivo.name}`
+        despesa.comprovante_mime = arquivo.type
+        return responder(config, 201, structuredClone(despesa))
+      }
+      if (!despesa.comprovante_path) return responder(config, 404, { message: 'Registro não encontrado.' })
+      arquivos.delete(id)
+      despesa.comprovante_path = null
+      despesa.comprovante_mime = null
+      return responder(config, 204)
+    }
+
     const lista = db[recurso]
     if (config.method === 'get') return responder(config, 200, structuredClone(lista))
     if (config.method === 'delete') {
+      if ((recurso === 'orgaos' || recurso === 'fornecedores')
+        && (db.despesas as Despesa[]).some((d) => (recurso === 'orgaos' ? d.orgao_id : d.fornecedor_id) === id)) {
+        return responder(config, 409, { message: 'Não é possível excluir um registro com despesas vinculadas.' })
+      }
+      if (recurso === 'despesas') arquivos.delete(id)
       db[recurso] = lista.filter((x) => x.id !== id)
       return responder(config, 204)
     }
-    const salvo = recurso === 'despesas'
-      ? novaDespesa(id || 1000, corpo)
-      : { motivo: recurso === 'orgaos' ? 7 : undefined, ...lista.find((x) => x.id === id), ...corpo, id: id || 1000 }
+
+    if (recurso === 'despesas') {
+      const atual = (db.despesas as Despesa[]).find((x) => x.id === id)
+      const orgaoId = Number(corpo.orgao_id ?? atual?.orgao_id ?? 1)
+      const fornecedorId = Number(corpo.fornecedor_id ?? atual?.fornecedor_id ?? 1)
+      const orgao = (db.orgaos as Despesa['orgao'][]).find((o) => o.id === orgaoId)!
+      const fornecedor = (db.fornecedores as Despesa['fornecedor'][]).find((f) => f.id === fornecedorId)!
+      const salvo = novaDespesa(id || 1000, { ...atual, ...corpo, orgao_id: orgaoId, fornecedor_id: fornecedorId, orgao, fornecedor })
+      db.despesas = [salvo, ...(db.despesas as Despesa[]).filter((x) => x.id !== salvo.id)]
+      return responder(config, id ? 200 : 201, structuredClone(salvo))
+    }
+
+    const salvo = { motivo: recurso === 'orgaos' ? 7 : undefined, ...lista.find((x) => x.id === id), ...corpo, id: id || 1000 }
     db[recurso] = [salvo, ...lista.filter((x) => x.id !== salvo.id)]
-    return responder(config, id ? 200 : 201, salvo)
+    if (recurso === 'orgaos' || recurso === 'fornecedores') {
+      const campo = recurso === 'orgaos' ? 'orgao' : 'fornecedor'
+      const chaveId = recurso === 'orgaos' ? 'orgao_id' : 'fornecedor_id'
+      db.despesas = (db.despesas as Despesa[]).map((d) => (d[chaveId] === salvo.id ? { ...d, [campo]: salvo } : d))
+    }
+    return responder(config, id ? 200 : 201, structuredClone(salvo))
   }
 }

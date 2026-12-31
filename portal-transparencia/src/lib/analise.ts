@@ -10,9 +10,18 @@ export interface Grupo extends Peca {
   quantidade: number
 }
 
+/** Converte decimal em centavos inteiros pela string, evitando desvios binários como `1.005 * 100`. */
+function paraCentavos(valor: string | number) {
+  const texto = String(valor).trim()
+  const negativo = texto.startsWith('-')
+  const [inteiro = '0', fracao = ''] = texto.replace(/^[+-]/, '').split('.')
+  const centavos = Number(inteiro) * 100 + Number(fracao.padEnd(2, '0').slice(0, 2))
+  return negativo ? -centavos : centavos
+}
+
 /** Soma em centavos, para não acumular erro de ponto flutuante. */
 export const somar = (despesas: Despesa[]) =>
-  despesas.reduce((s, d) => s + Math.round(Number(d.valor) * 100), 0) / 100
+  despesas.reduce((s, d) => s + paraCentavos(d.valor), 0) / 100
 
 export function agrupar(despesas: Despesa[], tipo: TipoEntidade): Grupo[] {
   const porId = new Map<number, { peca: Peca; nome: string; itens: Despesa[] }>()
@@ -37,7 +46,7 @@ export function limitar(grupos: Grupo[], maximo = 8): Grupo[] {
     {
       id: null,
       nome: `Outros ${resto.length}`,
-      total: resto.reduce((s, g) => s + g.total, 0),
+      total: resto.reduce((s, g) => s + paraCentavos(g.total.toFixed(2)), 0) / 100,
       quantidade: resto.reduce((s, g) => s + g.quantidade, 0),
     },
   ]

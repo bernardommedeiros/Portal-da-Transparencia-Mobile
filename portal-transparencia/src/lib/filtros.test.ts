@@ -39,5 +39,6 @@ it('ignora filtros que não fazem sentido e mantém os demais', () => {
   const limpar = (busca: string) => filtrosValidos(new URLSearchParams(busca)).toString()
   expect(limpar('mes=abc&min=x&max=-1&comprovante=talvez&orgao=2&pagina=3')).toBe('orgao=2&pagina=3')
   expect(limpar('mes=2026-13')).toBe('')
-  expect(limpar('mes=2026-02&min=10.5&comprovante=nao')).toBe('mes=2026-02&min=10.5&comprovante=nao')
+  expect(limpar('min=%20&max=&orgao=abc&fornecedor=-1&ordem=invalida')).toBe('')
+  expect(limpar('mes=2026-02&min=10.5&comprovante=nao&ordem=maior')).toBe('mes=2026-02&min=10.5&comprovante=nao&ordem=maior')
 })

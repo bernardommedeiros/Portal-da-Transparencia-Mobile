@@ -6,6 +6,8 @@ const grupo = (id: number, total: number): Grupo => ({ id, nome: `G${id}`, total
 
 it('soma em centavos, sem erro de ponto flutuante', () => {
   expect(somar([novaDespesa(1, { valor: '0.10' }), novaDespesa(2, { valor: '0.20' })])).toBe(0.3)
+  expect(somar([novaDespesa(1, { valor: '1.00' }), novaDespesa(2, { valor: '2.35' })])).toBe(3.35)
+  expect(somar([novaDespesa(1, { valor: '19.99' }), novaDespesa(2, { valor: '0.01' })])).toBe(20)
 })
 
 it('agrupa por órgão, do maior para o menor', () => {

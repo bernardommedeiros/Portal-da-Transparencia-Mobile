@@ -3,12 +3,33 @@ import axios from 'axios'
 const CHAVE_TOKEN = 'sessao.token'
 
 export const token = {
-  ler: () => localStorage.getItem(CHAVE_TOKEN),
-  gravar: (valor: string) => localStorage.setItem(CHAVE_TOKEN, valor),
-  apagar: () => localStorage.removeItem(CHAVE_TOKEN),
+  ler: () => {
+    try {
+      return localStorage.getItem(CHAVE_TOKEN)
+    } catch {
+      return null
+    }
+  },
+  gravar: (valor: string) => {
+    try {
+      localStorage.setItem(CHAVE_TOKEN, valor)
+    } catch {
+      // Navegador com armazenamento bloqueado mantém a sessão apenas em memória.
+    }
+  },
+  apagar: () => {
+    try {
+      localStorage.removeItem(CHAVE_TOKEN)
+    } catch {
+      // Ignora erro quando o armazenamento está bloqueado.
+    }
+  },
 }
 
 export const EVENTO_SESSAO_EXPIRADA = 'sessao-expirada'
+
+export const sessaoExpirou = (erro: unknown) =>
+  axios.isAxiosError(erro) && erro.response?.status === 401 && !!erro.config?.headers?.Authorization
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
