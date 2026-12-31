@@ -25,6 +25,9 @@ const COMUNS = new Set(`a o as os um uma uns de do da dos das em no na nos nas e
   gasto gastos gastou gastaram gastar gasta despesa despesas compra compras valor valores total totais dinheiro publico publica publicos reais custou custo soma somou
   recebeu receberam recebe receber pago pagos pagou pagamento foi portal registrado registrada registrados registradas periodo inteiro geral entre cada houve`.split(/\s+/))
 
+/** Pedaços de uma comparação, um para cada lado: "Saúde em abril" e "Educação em maio". */
+const ENTRE_LADOS = / (?:e|com|versus|contra|que) /
+
 export const SUGESTOES = PERGUNTAS_FIXAS.slice(0, 4)
 
 const anoMes = (ano: number, mes: number) => chaveMes(new Date(ano, mes - 1, 1))
@@ -35,7 +38,7 @@ class Leitor {
   constructor(texto: string) { this.texto = ` ${texto.replace(/[?!;:"“”()]/g, ' ').replace(/[.,](?=\s|$)/g, ' ').replace(/\s+/g, ' ')} ` }
   tirar(padrao: RegExp) {
     const achado = this.texto.match(padrao)
-    if (achado) this.texto = this.texto.replace(achado[0], ' ')
+    if (achado) this.texto = this.texto.replace(padrao, ' ')
     return achado
   }
 }
@@ -107,6 +110,12 @@ function enderecoDe(r: Recorte, ordem?: string) {
   return p.size ? `/despesas?${p}` : '/despesas'
 }
 
+/** "A, B e C" ou, quando são muitos, "A, B, C e mais 4". */
+const enumerar = (nomes: string[]) => {
+  const partes = nomes.length > 4 ? [...nomes.slice(0, 3), `mais ${nomes.length - 3}`] : nomes
+  return `${partes.slice(0, -1).join(', ')} e ${partes.at(-1)}`
+}
+
 const semDados = (texto: string, sugestoes = SUGESTOES.slice(0, 3)): Resposta => ({ texto, recorte: [], sugestoes })
 
 export function responder({ pergunta, contexto }: Pergunta, despesas: Despesa[], hoje = new Date()): Resposta {
@@ -134,11 +143,11 @@ export function responder({ pergunta, contexto }: Pergunta, despesas: Despesa[],
   // A descrição vem antes dos nomes: "transporte escolar" é um gasto, e não a empresa Rota Segura Transportes.
   const descricoes = [...new Set(despesas.map((d) => semAcento(d.descricao)))]
   const radical = (p: string) => p.replace(/(oes|ao|s)$/, '')
-  const citados = (tipo: Quem['tipo']) => [...new Map(despesas.map((d) => [d[tipo].id, d[tipo]])).values()].filter((x) => {
+  const citados = (tipo: Quem['tipo'], trecho = l.texto) => [...new Map(despesas.map((d) => [d[tipo].id, d[tipo]])).values()].filter((x) => {
     const partes = semAcento(x.name).split(/\s+/).filter((p) => p.length > 3 && !GENERICAS.includes(p))
-    const ditas = partes.filter((p) => l.texto.includes(` ${p} `))
+    const ditas = partes.filter((p) => trecho.includes(` ${p} `))
     // Fornecedor é reconhecido pela primeira palavra do nome; as outras costumam ser o ramo dele.
-    return tipo === 'orgao' ? ditas.length > 0 : l.texto.includes(` ${semAcento(x.name).split(' ')[0]} `)
+    return tipo === 'orgao' ? ditas.length > 0 : trecho.includes(` ${semAcento(x.name).split(' ')[0]} `)
   })
   const orgaos = citados('orgao')
   const fornecedores = citados('fornecedor')
@@ -156,7 +165,10 @@ export function responder({ pergunta, contexto }: Pergunta, despesas: Despesa[],
 
   const sobras = l.texto.split(' ').filter((p) => p && !COMUNS.has(p))
   const busca = sobras.length > 0 && sobras.every((p) => p.length > 3 && descricoes.some((d) => d.split(' ').some((x) => x.startsWith(radical(p))))) ? sobras.map(radical).join(' ') : undefined
-  if (sobras.length > 0 && !busca) {
+  // A busca da tela acha pedaços de palavra. Se foi só isso, como "cultura" em "Agricultura", não é o que a pessoa disse.
+  const soPedaco = busca && filtrarDespesas(despesas, new URLSearchParams({ busca })).some((d) =>
+    busca.split(' ').some((p) => !semAcento(` ${d.descricao} ${d.orgao.name} ${d.fornecedor.name}`).includes(` ${p}`)))
+  if (sobras.length > 0 && (!busca || soPedaco)) {
     return semDados(`Não entendi “${sobras.slice(0, 4).join(' ')}”. Esta demonstração usa respostas preparadas, sem IA, e conhece totais, maiores despesas, órgãos, fornecedores e meses.`, SUGESTOES)
   }
 
@@ -177,7 +189,23 @@ export function responder({ pergunta, contexto }: Pergunta, despesas: Despesa[],
   let recortes: Recorte[] = [dito]
 
   if (assunto === 'comparacao') {
-    if (orgaos.length > 1) recortes = orgaos.slice(0, 2).map((o) => ({ ...dito, orgao_id: o.id }))
+    const variam = [orgaos, fornecedores, periodos].filter((x) => x.length > 1)
+    const doisLados = 'Diga dois lados para comparar, um depois do outro, como no exemplo.'
+    if (variam.some((x) => x.length > 2)) return semDados(doisLados, ['Compare Saúde e Educação'])
+    if (variam.length > 1) {
+      // Cada nome fica com o período dito junto dele; sem um par claro, é melhor perguntar do que trocar os lados.
+      const pares = new Leitor(texto).texto.split(ENTRE_LADOS).map((trecho) => {
+        const pedaco = ` ${trecho} `
+        return { orgaos: citados('orgao', pedaco), fornecedores: citados('fornecedor', pedaco), periodos: lerPeriodos(new Leitor(trecho), hoje) }
+      }).filter((x) => x.orgaos.length + x.fornecedores.length + x.periodos.length > 0)
+      const claro = pares.length === 2 && pares.every((x) => x.orgaos.length === Math.min(orgaos.length, 1)
+        && x.fornecedores.length === Math.min(fornecedores.length, 1) && x.periodos.length === Math.min(periodos.length, 1))
+      if (!claro) return semDados(doisLados, ['Compare Saúde em abril e Educação em maio'])
+      recortes = pares.map((x) => ({
+        ...dito, ...x.periodos[0],
+        ...(x.orgaos[0] ? { orgao_id: x.orgaos[0].id } : {}), ...(x.fornecedores[0] ? { fornecedor_id: x.fornecedores[0].id } : {}),
+      }))
+    } else if (orgaos.length > 1) recortes = orgaos.slice(0, 2).map((o) => ({ ...dito, orgao_id: o.id }))
     else if (fornecedores.length > 1) recortes = fornecedores.slice(0, 2).map((f) => ({ ...dito, fornecedor_id: f.id }))
     else if (periodos.length === 2) recortes = periodos.map((p) => ({ ...dito, ...p }))
     else if (periodos.length === 1 && /mes passado|ano passado/.test(texto)) {
@@ -217,7 +245,7 @@ export function responder({ pergunta, contexto }: Pergunta, despesas: Despesa[],
     const nomes = recortes.map((x, i) => descrever(x).filter((p) => !descrever(recortes[1 - i]).includes(p)).join(', '))
     const lados = recortes.map((x, i): LadoDaComparacao => {
       const itens = buscar(x)
-      const dono = orgaos.length > 1 || (contexto && recortes[0].orgao_id !== recortes[1].orgao_id) ? despesas.find((d) => d.orgao_id === x.orgao_id)?.orgao : undefined
+      const dono = recortes[0].orgao_id !== recortes[1].orgao_id ? despesas.find((d) => d.orgao_id === x.orgao_id)?.orgao : undefined
       return { nome: nomes[i].charAt(0).toUpperCase() + nomes[i].slice(1), quem: dono && quem('orgao', dono), total: somar(itens), quantidade: itens.length, rota: enderecoDe(x, 'maior') }
     }) as [LadoDaComparacao, LadoDaComparacao]
     const [a, b] = [...lados].sort((x, y) => y.total - x.total)
@@ -225,7 +253,7 @@ export function responder({ pergunta, contexto }: Pergunta, despesas: Despesa[],
     return {
       texto: diferenca === 0 ? `Os dois lados têm o mesmo total: ${moeda(a.total)}.`
         : `${a.nome} tem o maior total: ${moeda(diferenca)} a mais que ${b.nome.replace(/^\p{Lu}(?=\p{Ll}+ de 20)/u, (x) => x.toLowerCase())}${b.total ? `, ou ${porcento(diferenca / b.total)} acima` : ''}.`,
-      recorte: recorte.filter((p) => descrever(recortes[1]).includes(p)).concat(recorte.length === 1 ? 'todos os órgãos' : []),
+      recorte: recorte.filter((p) => descrever(recortes[1]).includes(p)).concat(recortes.some((x) => x.orgao_id || x.fornecedor_id) ? [] : 'todos os órgãos'),
       quadro: { tipo: 'comparacao', lados }, sugestoes: SUGESTOES.slice(2), contexto: novo,
     }
   }
@@ -243,8 +271,14 @@ export function responder({ pergunta, contexto }: Pergunta, despesas: Despesa[],
       posicao: i + 1, total: g.total, fracao: g.total / total, rota: enderecoDe({ ...r, [`${por}_id`]: g.id }, 'maior'),
     }))
     const primeiro = menos ? itens.at(-1)! : itens[0]
+    const empatados = itens.filter((i) => i.total === primeiro.total)
+    const verbo = `${menos ? 'menos' : 'mais'} ${por === 'orgao' ? 'gastou' : 'recebeu'}`
+    // Quem não tem despesa também aparece nas telas, com zero; aqui só entra quem tem.
+    const entre = menos ? `, entre ${por === 'orgao' ? 'os órgãos' : 'os fornecedores'} com despesas registradas` : ''
     return {
-      texto: `${emPeriodo(r)}, ${primeiro.quem.nome} foi quem ${menos ? 'menos' : 'mais'} ${por === 'orgao' ? 'gastou' : 'recebeu'}: ${moeda(primeiro.total)}, ou ${porcento(primeiro.fracao)} do total consultado.`,
+      texto: empatados.length > 1
+        ? `${emPeriodo(r)}${entre}, há empate em quem ${verbo}: ${enumerar(empatados.map((i) => i.quem.nome))}, com ${moeda(primeiro.total)} cada.`
+        : `${emPeriodo(r)}${entre}, ${primeiro.quem.nome} foi quem ${verbo}: ${moeda(primeiro.total)}, ou ${porcento(primeiro.fracao)} do total consultado.`,
       recorte, quadro: { tipo: 'ranking', itens: (menos ? itens.reverse() : itens).slice(0, quantas ?? 5) },
       // As telas de órgãos e fornecedores somam todo o período; com filtro, quem mostra os mesmos números é Despesas.
       conferir: Object.keys(r).length === 0 ? { rotulo: por === 'orgao' ? 'Ver todos os órgãos' : 'Ver todos os fornecedores', rota: por === 'orgao' ? '/orgaos' : '/fornecedores' } : conferir,
@@ -263,8 +297,10 @@ export function responder({ pergunta, contexto }: Pergunta, despesas: Despesa[],
     const itens = buscar(janela)
     const meses = chaves.map((mes) => ({ mes, total: somar(buscar({ ...r, de: mes, ate: mes })), rota: enderecoDe({ ...r, de: mes, ate: mes }, 'maior') }))
     const destaque = meses.reduce((m, x) => ((menos ? x.total < m.total : x.total > m.total) ? x : m))
+    const iguais = meses.filter((m) => m.total === destaque.total)
     return {
-      texto: `${nomeMes(destaque.mes)} foi o mês com ${menos ? 'menos' : 'mais'} gastos: ${moeda(destaque.total)}.`,
+      texto: iguais.length > 1 ? `Há empate no mês com ${menos ? 'menos' : 'mais'} gastos: ${enumerar(iguais.map((m) => nomeMes(m.mes).toLowerCase()))}, com ${moeda(destaque.total)} cada.`
+        : `${nomeMes(destaque.mes)} foi o mês com ${menos ? 'menos' : 'mais'} gastos: ${moeda(destaque.total)}.`,
       recorte: descrever(janela), quadro: { tipo: 'meses', meses },
       conferir: { rotulo: `Conferir ${itens.length === 1 ? 'a despesa' : `as ${plural(itens.length, 'despesa', 'despesas')}`}`, rota: enderecoDe(janela, 'maior') },
       sugestoes: [`Quais foram as maiores despesas de ${nomeMes(destaque.mes).toLowerCase()}?`, SUGESTOES[0]], contexto: { ...novo, recortes: [janela] },
