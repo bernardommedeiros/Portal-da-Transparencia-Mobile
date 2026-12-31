@@ -28,6 +28,7 @@ O Portal da Transparência mostra gastos públicos fictícios para qualquer pess
 | Seletor da entidade em destaque com rotação (7 s) | `feat/seletor-inicio` | Pronto |
 | Revisão de código, responsividade, Postman e Android | `fix/revisao-e-responsividade` | Pronto |
 | CPF protegido, comprovantes de exemplo e demonstração em `/demo` | `claude/project-thread-vspcnb` | Pronto; a API esconde o CPF desde 31/12/2026 |
+| Exportação das despesas para planilha | `claude/project-thread-vspcnb` | Pronto |
 | Menu de conta/aparência, tema do sistema e aba ativa animada | `feat/menu-conta-tema-barra` | Pronto |
 
 Cada módulo novo do quadro aparece em `src/App.tsx` (rota) e em `NAVEGACAO`, dentro de `src/components/Estrutura.tsx` (menu).
@@ -83,6 +84,7 @@ Bernardo pediu commits sem abrir pull request.
 - **CPF:** sem login, a API manda `***.456.789-**`. Por isso `SessaoProvider` busca fornecedores e despesas de novo ao entrar, ao sair e quando a sessão vence; sem isso, a edição abriria com o número incompleto.
 - **Demonstração:** divide o endereço com o portal, então usa outra chave de token (`demo.token`). `DEMONSTRACAO`, em `src/lib/demonstracao.ts`, liga o aviso no topo e a entrada sem senha.
 - **Comprovantes de exemplo:** as oito maiores despesas usam fotos prontas, com o valor no nome do arquivo (`src/demo/comprovantes`); as outras, um PDF montado em `src/demo/recibo.ts`. A API tem as mesmas fotos e o mesmo recibo: mude nos dois lugares.
+- **Planilha:** `src/lib/planilha.ts` gera um CSV para o Excel em português (`;`, vírgula decimal e marca UTF-8) com tudo o que os filtros acharam. Texto que começa com `=`, `+`, `-` ou `@` ganha um apóstrofo, para não ser executado como fórmula. No app instalado, o arquivo abre a folha de compartilhar.
 - **Rascunho:** se a sessão vence com o formulário de despesa aberto, `useGuardarRascunho` guarda os campos na memória e `useRascunho` os devolve depois do login.
 - **Excluir** usa `useExcluir`, não `useSalvar`: a página do registro some quando ele sai da lista, então a navegação acontece antes.
 - **Erro inesperado** cai em `LimiteDeErro`, em volta das telas (o menu continua) e do app inteiro. Filtros inválidos na URL são descartados por `filtrosValidos`.
@@ -110,7 +112,7 @@ Bernardo pediu commits sem abrir pull request.
 
 - Testar em um aparelho Android de verdade, com o roteiro do README. O APK de desenvolvimento já compila a partir de um clone limpo.
 - Conferir no aparelho o envio de comprovante pela câmera. Os testes cobrem o envio, a desistência e a falha, com a câmera simulada.
-- Conferir no aparelho o que só foi testado com os plugins simulados: abrir PDF e imagem no leitor do aparelho, compartilhar, e o botão voltar (fecha janela, volta de tela, minimiza).
+- Conferir no aparelho o que só foi testado com os plugins simulados: abrir PDF e imagem no leitor do aparelho, compartilhar um link e a planilha, e o botão voltar (fecha janela, volta de tela, minimiza).
 - Criar as telas de troca de senha e de histórico de alterações. A API já oferece as duas (`PUT /me/senha` e `GET /auditoria`).
 - Pôr no README da API e na descrição dos repositórios o endereço público dela, publicada na Railway.
 - Trocar o APK público, que ainda é o da versão original.
