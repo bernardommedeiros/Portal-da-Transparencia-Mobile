@@ -9,9 +9,11 @@
     <script>
       // Antes da primeira pintura, para a tela não piscar no tema errado.
       try {
-        var tema = localStorage.getItem('tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro')
-        document.documentElement.classList.toggle('dark', tema === 'escuro')
-      } catch { /* armazenamento bloqueado: fica o tema claro */ }
+        var salvo = null
+        try { salvo = localStorage.getItem('tema') } catch { /* armazenamento bloqueado */ }
+        var escuro = salvo === 'escuro' || (salvo !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.toggle('dark', escuro)
+      } catch { /* ambiente sem matchMedia: fica o tema claro */ }
     </script>
   </head>
   <body>

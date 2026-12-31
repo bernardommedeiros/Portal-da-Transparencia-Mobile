@@ -10,7 +10,9 @@ it('mostra as despesas fictícias e deixa entrar com qualquer senha', async () =
   const pessoa = abrir('/entrar')
   await pessoa.type(await screen.findByLabelText('E-mail'), 'visita@example.com')
   await pessoa.type(screen.getByLabelText('Senha'), 'qualquer{Enter}')
+  await pessoa.click(await screen.findByRole('button', { name: /Conta e aparência \(/ }))
   expect(await screen.findByRole('button', { name: 'Sair' })).toBeVisible()
+  await pessoa.keyboard('{Escape}')
 
   await pessoa.click(within(screen.getAllByRole('navigation')[0]).getByRole('link', { name: 'Órgãos' }))
   expect((await screen.findAllByText('Secretaria de Saúde'))[0]).toBeVisible()

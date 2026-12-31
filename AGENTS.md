@@ -24,6 +24,10 @@ O Portal da Transparência mostra gastos públicos fictícios para qualquer pess
 | Cor do órgão no cadastro | `feat/cor-do-orgao` | Pronto; a API grava a cor na `dev` dela |
 | Barra de navegação do celular (Mosaico) | `feat/barra-mosaico` | Pronto |
 | Data da despesa | `claude/project-thread-169llq` | Pronto; precisa da API com `data_despesa` |
+| Rodapé refinado e compacto | `feat/rodape` | Pronto |
+| Seletor da entidade em destaque com rotação (7 s) | `feat/seletor-inicio` | Pronto |
+| Revisão de código, responsividade, Postman e Android | `fix/revisao-e-responsividade` | Pronto |
+| Menu de conta/aparência, tema do sistema e aba ativa animada | `feat/menu-conta-tema-barra` | Pronto |
 
 Cada módulo novo do quadro aparece em `src/App.tsx` (rota) e em `NAVEGACAO`, dentro de `src/components/Estrutura.tsx` (menu).
 

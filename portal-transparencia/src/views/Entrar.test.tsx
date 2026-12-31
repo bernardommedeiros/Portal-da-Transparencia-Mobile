@@ -21,7 +21,9 @@ it('mostra a recusa da API e deixa tentar de novo', async () => {
 
   await pessoa.clear(screen.getByLabelText('Senha'))
   await pessoa.type(screen.getByLabelText('Senha'), `${SENHA}{Enter}`)
+  await pessoa.click(await screen.findByRole('button', { name: /Conta e aparência \(/ }))
   await pessoa.click(await screen.findByRole('button', { name: 'Sair' }))
+  await pessoa.click(await screen.findByRole('button', { name: 'Conta e aparência' }))
   expect(await screen.findByRole('link', { name: 'Entrar' })).toBeVisible()
   expect(token.ler()).toBeNull()
 })
