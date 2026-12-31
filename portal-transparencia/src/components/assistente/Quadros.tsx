@@ -105,10 +105,13 @@ function Comparacao({ quadro: { lados }, aoSair }: Props<'comparacao'>) {
   )
 }
 
+/** Quando os meses não cabem, a parte à vista é a mais recente. */
+const mostrarOFim = (el: HTMLElement | null) => { if (el) el.scrollLeft = el.scrollWidth }
+
 function PorMes({ quadro: { meses }, aoSair }: Props<'meses'>) {
   const maior = Math.max(...meses.map((m) => m.total), 1)
   return (
-    <ol className="flex h-36 items-stretch gap-1 overflow-x-auto">
+    <ol ref={mostrarOFim} className="flex h-36 items-stretch gap-1 overflow-x-auto">
       {meses.map((m) => (
         <li key={m.mes} className="min-w-5 flex-1">
           <Elo rota={m.rota} aoSair={aoSair} rotulo={`${nomeMes(m.mes)}: ${moeda(m.total)}`} className="flex h-full flex-col justify-end [a&]:hover:opacity-75">

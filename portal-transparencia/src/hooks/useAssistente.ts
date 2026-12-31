@@ -9,6 +9,8 @@ export interface Troca {
   resposta?: Resposta
   erro?: string
   codigo?: CodigoDeErro
+  /** Falso quando perguntar de novo daria no mesmo. */
+  tentarDeNovo?: boolean
 }
 
 export interface Assistente {

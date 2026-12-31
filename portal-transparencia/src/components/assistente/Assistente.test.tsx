@@ -125,6 +125,15 @@ it.each([
   expect(within(aviso).getByRole('button', { name: 'Perguntar de novo' })).toBeVisible()
 })
 
+it('desligado com o app aberto, avisa e não oferece nova tentativa', async () => {
+  usarApiFalsa(despesas, () => ({ status: 404, corpo: { message: 'Registro não encontrado.' } }))
+  await perguntar('Quanto foi gasto?')
+  const aviso = await screen.findByRole('alert')
+  expect(aviso).toHaveTextContent('O assistente não está disponível agora.')
+  expect(aviso).not.toHaveTextContent('Registro não encontrado.')
+  expect(within(aviso).queryByRole('button', { name: 'Perguntar de novo' })).toBeNull()
+})
+
 it('trata resposta fora do formato como erro, sem derrubar a tela', async () => {
   usarApiFalsa(despesas, () => ({ status: 200, corpo: { texto: 'x', quadro: { tipo: 'ranking', itens: null } } }))
   await perguntar('Quanto foi gasto?')

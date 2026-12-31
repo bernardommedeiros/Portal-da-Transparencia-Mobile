@@ -37,8 +37,8 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     }
     assistenteService.perguntar({ pergunta, contexto }, controle.signal)
       .then((resposta) => concluir({ resposta }), (falha: unknown) => {
-        const { mensagem: erro, codigo } = erroDoAssistente(falha)
-        concluir({ erro, codigo })
+        const { mensagem: erro, ...resto } = erroDoAssistente(falha)
+        concluir({ erro, ...resto })
       })
   }, [trocas, esperando])
 

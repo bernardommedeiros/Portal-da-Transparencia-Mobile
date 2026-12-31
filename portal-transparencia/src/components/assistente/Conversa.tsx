@@ -12,8 +12,6 @@ import { cn } from '@/lib/utils'
 
 const LIMITE = 500
 
-/** Limites que só voltam amanhã: perguntar de novo daria no mesmo. */
-const SO_AMANHA = ['cota_dia', 'limite_visitante_dia']
 
 const icone = 'flex size-11 shrink-0 items-center justify-center rounded-controle hover:bg-lavado pressed:bg-rejunte'
 
@@ -46,7 +44,7 @@ function Consultando() {
 }
 
 function Resposta({ troca, ultima, assistente }: { troca: Troca; ultima: boolean; assistente: Assistente }) {
-  const { resposta, erro, codigo, retirados, pergunta } = troca
+  const { resposta, erro, codigo, tentarDeNovo, retirados, pergunta } = troca
   const { fechar, perguntar, esperando } = assistente
   const sair = () => fechar(true)
 
@@ -66,7 +64,7 @@ function Resposta({ troca, ultima, assistente }: { troca: Troca; ultima: boolean
           <p className="font-semibold">{erro}</p>
           <p className="mt-1 text-tinta-media">As telas do portal continuam funcionando.</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {ultima && !SO_AMANHA.includes(codigo ?? '') && <Button onPress={() => perguntar(pergunta)} className={botao('principal')}>Perguntar de novo</Button>}
+            {ultima && tentarDeNovo && <Button onPress={() => perguntar(pergunta)} className={botao('principal')}>Perguntar de novo</Button>}
             <Link to="/despesas" onClick={sair} className={botao('contorno')}>Buscar em Despesas</Link>
           </div>
         </div>

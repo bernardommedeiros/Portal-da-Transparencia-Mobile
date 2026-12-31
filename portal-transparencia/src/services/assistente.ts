@@ -16,16 +16,20 @@ export const assistenteService = {
   },
 }
 
+/** Limites que só voltam amanhã: perguntar de novo daria no mesmo. */
+const SO_AMANHA = ['cota_dia', 'limite_visitante_dia']
 const SEM_RESPOSTA = 'O assistente não conseguiu responder agora. Tente de novo em instantes.'
 
 /** A API sempre explica o que houve em `message`; o resto cobre rede, proxy e resposta fora do formato. */
-export function erroDoAssistente(erro: unknown): { mensagem: string; codigo?: CodigoDeErro } {
-  if (!axios.isAxiosError<{ message?: unknown; codigo?: CodigoDeErro } | undefined>(erro)) return { mensagem: SEM_RESPOSTA }
+export function erroDoAssistente(erro: unknown): { mensagem: string; codigo?: CodigoDeErro; tentarDeNovo?: boolean } {
+  if (!axios.isAxiosError<{ message?: unknown; codigo?: CodigoDeErro } | undefined>(erro)) return { mensagem: SEM_RESPOSTA, tentarDeNovo: true }
   if (!erro.response) {
-    return { mensagem: erro.code === 'ECONNABORTED' || erro.code === 'ETIMEDOUT'
+    return { tentarDeNovo: true, mensagem: erro.code === 'ECONNABORTED' || erro.code === 'ETIMEDOUT'
       ? 'A resposta demorou demais. Tente de novo em instantes.'
       : 'Não foi possível falar com o assistente. Confira sua conexão e tente de novo.' }
   }
+  // Foi desligado com o app aberto.
+  if (erro.response.status === 404) return { mensagem: 'O assistente não está disponível agora.' }
   const { message, codigo } = erro.response.data ?? {}
-  return { mensagem: typeof message === 'string' && message ? message : SEM_RESPOSTA, codigo }
+  return { mensagem: typeof message === 'string' && message ? message : SEM_RESPOSTA, codigo, tentarDeNovo: !SO_AMANHA.includes(codigo ?? '') }
 }
