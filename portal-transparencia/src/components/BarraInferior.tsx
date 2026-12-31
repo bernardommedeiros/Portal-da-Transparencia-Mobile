@@ -69,11 +69,25 @@ export function BarraInferior({ itens }: { itens: ItemDeNavegacao[] }) {
         {itens.map(({ para, nome, Icone }, i) => (
           <li key={para} className="relative overflow-hidden">
             <Motivo n={MOTIVO_DO_ITEM[i]} className="absolute top-1/2 left-1/2 aspect-square w-full min-w-[4.5rem] -translate-1/2 text-lavado" />
-            <NavLink to={para} end={para === '/'} className="relative z-20 flex h-[4.5rem] flex-col items-center justify-center gap-1 text-[0.6875rem] font-semibold tracking-tight focus-visible:-outline-offset-4 max-[23rem]:text-[0.625rem]">
+            <NavLink to={para} end={para === '/'} aria-label={nome} className="relative z-20 flex h-[4.5rem] flex-col items-center justify-center gap-1 px-0.5 text-[0.6875rem] font-semibold tracking-tight focus-visible:-outline-offset-4 max-[23rem]:text-[0.6rem]">
               {({ isActive }) => (
                 <>
-                  <Icone aria-hidden weight={isActive ? 'fill' : 'regular'} className={cn('size-6 transition duration-300', isActive && 'scale-110 text-[#0c211e]')} />
-                  <span className={cn('leading-none transition-colors', isActive && 'text-[#0c211e]')}>{nome}</span>
+                  <Icone
+                    aria-hidden
+                    weight={isActive ? 'fill' : 'regular'}
+                    className={cn(
+                      'size-6 transition-[transform,color] duration-300 ease-saida',
+                      isActive && 'translate-y-[7.5px] scale-[1.2] text-[#0c211e]',
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      'leading-none transition-[opacity,transform] duration-250 ease-saida',
+                      isActive && 'pointer-events-none translate-y-1.5 opacity-0',
+                    )}
+                  >
+                    {nome}
+                  </span>
                 </>
               )}
             </NavLink>
