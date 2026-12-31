@@ -1,0 +1,86 @@
+{
+  "estado": { "ativo": true },
+  "respostas": {
+    "total": {
+      "requisicao": { "pergunta": "Quanto a Saúde gastou em abril de 2026?" },
+      "resposta": {
+        "texto": "Em abril de 2026, a Secretaria de Saúde gastou R$ 1.500,50 em 2 despesas.",
+        "recorte": ["Secretaria de Saúde", "abril de 2026"],
+        "quadro": { "tipo": "total", "total": 1500.5, "quantidade": 2, "media": 750.25 },
+        "conferir": { "rotulo": "Conferir as 2 despesas", "rota": "/despesas?orgao=1&mes=2026-04&ordem=maior" },
+        "sugestoes": ["E em todo o período?", "Quem mais recebeu dinheiro público?"],
+        "contexto": { "assunto": "total", "recortes": [{ "orgao_id": 1, "de": "2026-04", "ate": "2026-04" }] }
+      }
+    },
+    "ranking": {
+      "requisicao": { "pergunta": "Qual órgão mais gastou?" },
+      "resposta": {
+        "texto": "Em todo o período registrado, Secretaria de Saúde foi quem mais gastou: R$ 1.500,50, ou 75,0% do total consultado.",
+        "recorte": ["todo o período registrado"],
+        "quadro": { "tipo": "ranking", "itens": [
+          { "quem": { "tipo": "orgao", "id": 1, "nome": "Secretaria de Saúde", "cor": 1, "motivo": 0 }, "posicao": 1, "total": 1500.5, "fracao": 0.75, "rota": "/despesas?orgao=1&ordem=maior" },
+          { "quem": { "tipo": "orgao", "id": 2, "nome": "Secretaria de Educação", "cor": 2, "motivo": 1 }, "posicao": 2, "total": 500.17, "fracao": 0.25, "rota": "/despesas?orgao=2&ordem=maior" }
+        ] },
+        "conferir": { "rotulo": "Ver todos os órgãos", "rota": "/orgaos" },
+        "sugestoes": ["Quem mais recebeu dinheiro público?"],
+        "contexto": { "assunto": "ranking", "por": "orgao", "recortes": [{}] }
+      }
+    },
+    "despesas": {
+      "requisicao": { "pergunta": "Quais despesas passaram de R$ 1 mil?" },
+      "resposta": {
+        "texto": "A maior é de R$ 1.000,50: Medicamentos da atenção básica, da Secretaria de Saúde. É a única despesa com esses critérios.",
+        "recorte": ["a partir de R$ 1.000,00", "todo o período registrado"],
+        "quadro": { "tipo": "despesas", "quantidade": 1, "soma": 1000.5, "itens": [
+          { "id": 10, "descricao": "Medicamentos da atenção básica", "valor": 1000.5, "data": "2026-04-10", "orgao": { "tipo": "orgao", "id": 1, "nome": "Secretaria de Saúde", "cor": 1, "motivo": 0 }, "fornecedor": "MedVida Distribuidora Ltda", "rota": "/despesas/10" }
+        ] },
+        "conferir": { "rotulo": "Conferir a despesa", "rota": "/despesas?min=1000&ordem=maior" },
+        "sugestoes": ["Quais despesas estão sem comprovante?"],
+        "contexto": { "assunto": "despesas", "recortes": [{ "min": 1000 }] }
+      }
+    },
+    "comparacao": {
+      "requisicao": { "pergunta": "E em abril?", "contexto": { "assunto": "comparacao", "recortes": [{ "orgao_id": 1 }, { "orgao_id": 2 }] } },
+      "resposta": {
+        "texto": "Secretaria de Saúde tem o maior total: R$ 1.000,33 a mais que Secretaria de Educação, ou 200,0% acima.",
+        "recorte": ["abril de 2026"],
+        "quadro": { "tipo": "comparacao", "lados": [
+          { "nome": "Secretaria de Saúde", "quem": { "tipo": "orgao", "id": 1, "nome": "Secretaria de Saúde", "cor": 1, "motivo": 0 }, "total": 1500.5, "quantidade": 2, "rota": "/despesas?orgao=1&mes=2026-04&ordem=maior" },
+          { "nome": "Secretaria de Educação", "quem": { "tipo": "orgao", "id": 2, "nome": "Secretaria de Educação", "cor": 2, "motivo": 1 }, "total": 500.17, "quantidade": 1, "rota": "/despesas?orgao=2&mes=2026-04&ordem=maior" }
+        ] },
+        "sugestoes": [],
+        "contexto": { "assunto": "comparacao", "recortes": [{ "orgao_id": 1, "de": "2026-04", "ate": "2026-04" }, { "orgao_id": 2, "de": "2026-04", "ate": "2026-04" }] }
+      }
+    },
+    "meses": {
+      "requisicao": { "pergunta": "Como foram os gastos mês a mês?" },
+      "resposta": {
+        "texto": "Abril de 2026 foi o mês com mais gastos: R$ 2.000,67.",
+        "recorte": ["março de 2026 a abril de 2026"],
+        "quadro": { "tipo": "meses", "meses": [
+          { "mes": "2026-03", "total": 0, "rota": "/despesas?mes=2026-03&ordem=maior" },
+          { "mes": "2026-04", "total": 2000.67, "rota": "/despesas?mes=2026-04&ordem=maior" }
+        ] },
+        "conferir": { "rotulo": "Conferir as 3 despesas", "rota": "/despesas?de=2026-03&ate=2026-04&ordem=maior" },
+        "sugestoes": [],
+        "contexto": { "assunto": "meses", "recortes": [{ "de": "2026-03", "ate": "2026-04" }] }
+      }
+    },
+    "sem_quadro": {
+      "requisicao": { "pergunta": "Quais foram as licitações?" },
+      "resposta": {
+        "texto": "O portal não tem licitações, só despesas.",
+        "recorte": [],
+        "sugestoes": ["Qual órgão mais gastou nos últimos 12 meses?"]
+      }
+    }
+  },
+  "erros": {
+    "limite_visitante": { "status": 429, "corpo": { "message": "Você fez muitas perguntas seguidas. Espere um minuto e tente de novo.", "codigo": "limite_visitante" } },
+    "limite_visitante_dia": { "status": 429, "corpo": { "message": "Você chegou ao limite de perguntas de hoje. Volte amanhã.", "codigo": "limite_visitante_dia" } },
+    "cota_minuto": { "status": 429, "corpo": { "message": "Muitas pessoas estão usando o assistente agora. Tente de novo em instantes.", "codigo": "cota_minuto" } },
+    "cota_dia": { "status": 429, "corpo": { "message": "O assistente chegou ao limite de perguntas de hoje. As sugestões continuam funcionando.", "codigo": "cota_dia" } },
+    "ocupado": { "status": 503, "corpo": { "message": "O assistente está atendendo outras pessoas. Tente de novo em instantes.", "codigo": "ocupado" } },
+    "indisponivel": { "status": 503, "corpo": { "message": "O assistente não conseguiu responder agora. Tente de novo em instantes.", "codigo": "indisponivel" } }
+  }
+}

@@ -1,7 +1,9 @@
 import { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { chaveDia } from '@/lib/formato'
-import { api } from '@/services/api'
+import { api, apiPublica } from '@/services/api'
+import exemplos from '@/test/assistente.json'
 import type { Despesa } from '@/types/api.types'
+import type { Pergunta } from '@/types/assistente.types'
 
 export const SENHA = 'senha-de-teste'
 const usuario = { id: 1, name: 'Gestora', email: 'gestora@example.com' }
@@ -21,8 +23,16 @@ export function novaDespesa(id: number, dados: Partial<Despesa> = {}): Despesa {
   }
 }
 
-/** Responde como a API Laravel, com um banco em memória novo a cada chamada. */
-export function usarApiFalsa(despesasIniciais: Despesa[]) {
+export type RespostaFalsa = { status: number; corpo: unknown }
+
+/** Os exemplos do contrato, pela pergunta. O arquivo é idêntico ao de `tests/Fixtures` na API: não mude só aqui. */
+export const peloContrato = ({ pergunta }: Pergunta): RespostaFalsa => {
+  const exemplo = Object.values(exemplos.respostas).find((e) => e.requisicao.pergunta === pergunta)
+  return { status: 200, corpo: (exemplo ?? exemplos.respostas.sem_quadro).resposta }
+}
+
+/** Responde como a API Laravel, com um banco em memória novo a cada chamada. Sem `assistente`, ele está desligado. */
+export function usarApiFalsa(despesasIniciais: Despesa[], assistente?: (dados: Pergunta) => RespostaFalsa | Promise<RespostaFalsa>) {
   const db: Record<string, { id: number }[]> = {
     despesas: structuredClone(despesasIniciais), orgaos: structuredClone(orgaos), fornecedores: structuredClone(fornecedores),
   }
@@ -35,7 +45,7 @@ export function usarApiFalsa(despesasIniciais: Despesa[]) {
     return resposta
   }
 
-  api.defaults.adapter = async (config) => {
+  api.defaults.adapter = apiPublica.defaults.adapter = async (config) => {
     const [, recurso, idTexto, subrecurso] = config.url!.split('/')
     const id = Number(idTexto)
     const corpo = typeof config.data === 'string' ? JSON.parse(config.data) : config.data
@@ -45,6 +55,12 @@ export function usarApiFalsa(despesasIniciais: Despesa[]) {
       return corpo.password === SENHA
         ? responder(config, 200, { token: 'valido', user: usuario })
         : responder(config, 401, { message: 'Credenciais incorretas.' })
+    }
+    if (recurso === 'assistente') {
+      if (config.method === 'get') return responder(config, 200, { ativo: !!assistente })
+      if (!assistente) return responder(config, 404, { message: 'Registro não encontrado.' })
+      const { status, corpo: resposta } = await assistente(corpo)
+      return responder(config, status, structuredClone(resposta))
     }
     if ((recurso === 'me' || config.method !== 'get') && !logado) return responder(config, 401, { message: 'Faça login para realizar esta ação.' })
     if (recurso === 'me') return responder(config, 200, usuario)

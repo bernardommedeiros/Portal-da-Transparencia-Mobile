@@ -12,8 +12,9 @@ import { useDespesas, useFornecedores, useOrgaos } from '@/hooks/dados'
 import { useSessao } from '@/hooks/useSessao'
 import { useTitulo } from '@/hooks/useTitulo'
 import { agrupar } from '@/lib/analise'
+import { achaPalavras, palavrasDaBusca } from '@/lib/busca'
 import { ENTIDADES } from '@/lib/entidades'
-import { moeda, plural, semAcento } from '@/lib/formato'
+import { moeda, plural } from '@/lib/formato'
 import type { TipoEntidade } from '@/types/api.types'
 
 const POR_PAGINA = 20
@@ -55,16 +56,8 @@ export default function Entidades({ tipo }: { tipo: TipoEntidade }) {
   if (falhou) return <Falha erro={falhou.error} tentar={() => { void cadastro.refetch(); void despesas.refetch() }} />
 
   const maior = Math.max(...linhas.map((l) => l.total), 0)
-  const termos = semAcento(busca.trim()).split(/\s+/).filter(Boolean)
-  const achadas = linhas.filter((l) => {
-    if (termos.length === 0) return true
-    const nome = semAcento(l.name)
-    const doc = l.documento ? semAcento(l.documento).replace(/[^0-9a-z]/g, '') : ''
-    return termos.every((t) => {
-      const limpo = t.replace(/[^0-9a-z]/g, '')
-      return nome.includes(t) || (!!limpo && !!doc && /\d/.test(t) && doc.includes(limpo))
-    })
-  })
+  const palavras = palavrasDaBusca(busca)
+  const achadas = linhas.filter((l) => achaPalavras(palavras, [l.name], l.documento ?? '', !!usuario))
   const paginas = Math.max(1, Math.ceil(achadas.length / POR_PAGINA))
   const pagina = Math.min(paginas, Math.max(1, Number(params.get('pagina')) || 1))
 

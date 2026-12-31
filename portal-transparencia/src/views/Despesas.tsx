@@ -49,8 +49,8 @@ export default function Despesas() {
 
   const ordem = (ORDENS.find((o) => o.id === params.get('ordem'))?.id ?? 'recente') satisfies Ordem
   const lista = useMemo(
-    () => ordenarDespesas(filtrarDespesas(despesas ?? [], params), ordem),
-    [despesas, params, ordem],
+    () => ordenarDespesas(filtrarDespesas(despesas ?? [], params, !!usuario), ordem),
+    [despesas, params, ordem, usuario],
   )
 
   if (error && !despesas) return <Falha erro={error} tentar={refetch} />
@@ -68,18 +68,21 @@ export default function Despesas() {
     ['orgao', nomeDe(orgaos, params.get('orgao'))],
     ['fornecedor', nomeDe(fornecedores, params.get('fornecedor'))],
     ['mes', params.get('mes') && nomeMes(params.get('mes')!)],
+    ['de', params.get('de') && `Desde ${nomeMes(params.get('de')!).toLowerCase()}`],
+    ['ate', params.get('ate') && `Até ${nomeMes(params.get('ate')!).toLowerCase()}`],
     ['min', valor('min') !== null && `A partir de ${moeda(valor('min')!)}`],
     ['max', valor('max') !== null && `Até ${moeda(valor('max')!)}`],
     ['comprovante', { sim: 'Com comprovante', nao: 'Sem comprovante' }[params.get('comprovante') ?? '']],
   ].filter((e): e is [string, string] => !!e[1])
 
   const todos = (nome: string): Opcao => ({ id: TODOS, nome })
+  // `de` e `ate` vêm dos links do assistente: escolher um mês aqui troca o período, em vez de cruzar os dois.
   const escolha = (chave: string, rotulo: string, opcoes: Opcao[]) => (
     <Escolha
       rotulo={rotulo}
       opcoes={opcoes}
       valor={params.get(chave) ?? TODOS}
-      aoMudar={(v) => mudar({ [chave]: v === TODOS ? null : String(v) })}
+      aoMudar={(v) => mudar({ ...(chave === 'mes' && { de: null, ate: null }), [chave]: v === TODOS ? null : String(v) })}
     />
   )
 
