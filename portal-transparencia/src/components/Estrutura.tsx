@@ -11,6 +11,7 @@ import { useBotaoVoltar } from '@/hooks/useBotaoVoltar'
 import { useSessao } from '@/hooks/useSessao'
 import { type PreferenciaTema, useTema } from '@/hooks/useTema'
 import { giro } from '@/lib/azulejo'
+import { DEMONSTRACAO, ENDERECO_PORTAL } from '@/lib/demonstracao'
 import { cn } from '@/lib/utils'
 
 const NAVEGACAO = [
@@ -133,6 +134,17 @@ function MenuConta() {
   )
 }
 
+function AvisoDeDemonstracao() {
+  return (
+    <aside aria-label="Demonstração" className="bg-noite text-[#f6f9f8]">
+      <p className="faixa flex items-center justify-between gap-x-4 text-sm sm:justify-start">
+        <span className="py-2"><strong>Demonstração</strong> com dados fictícios<span className="hidden sm:inline">. Recarregar desfaz as mudanças.</span></span>
+        <a href={ENDERECO_PORTAL} className="inline-flex min-h-11 shrink-0 items-center font-semibold underline underline-offset-4 focus-visible:outline-current">Ir para o portal</a>
+      </p>
+    </aside>
+  )
+}
+
 function Cabecalho() {
   return (
     <header className="sticky top-0 z-30 border-b bg-louca pt-[env(safe-area-inset-top)]">
@@ -225,6 +237,7 @@ export function Estrutura() {
       <a href="#conteudo" className="sr-only z-50 bg-tinta px-4 py-3 font-semibold text-louca focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         Ir para o conteúdo
       </a>
+      {DEMONSTRACAO && <AvisoDeDemonstracao />}
       <Cabecalho />
       <main id="conteudo" ref={principal} tabIndex={-1} className="flex-1 focus-visible:outline-none">
         <LimiteDeErro endereco={pathname + search}>

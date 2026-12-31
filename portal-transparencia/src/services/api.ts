@@ -1,6 +1,7 @@
 import axios from 'axios'
 
-const CHAVE_TOKEN = 'sessao.token'
+// A demonstração divide o endereço com o portal: sem chave própria, uma sessão derrubaria a outra.
+const CHAVE_TOKEN = import.meta.env.MODE === 'demo' ? 'demo.token' : 'sessao.token'
 
 export const token = {
   ler: () => {

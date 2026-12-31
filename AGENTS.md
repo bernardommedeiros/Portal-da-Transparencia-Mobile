@@ -27,6 +27,7 @@ O Portal da Transparência mostra gastos públicos fictícios para qualquer pess
 | Rodapé refinado e compacto | `feat/rodape` | Pronto |
 | Seletor da entidade em destaque com rotação (7 s) | `feat/seletor-inicio` | Pronto |
 | Revisão de código, responsividade, Postman e Android | `fix/revisao-e-responsividade` | Pronto |
+| CPF protegido, comprovantes de exemplo e demonstração em `/demo` | `claude/project-thread-vspcnb` | Pronto; o CPF depende da API da branch de mesmo nome |
 | Menu de conta/aparência, tema do sistema e aba ativa animada | `feat/menu-conta-tema-barra` | Pronto |
 
 Cada módulo novo do quadro aparece em `src/App.tsx` (rota) e em `NAVEGACAO`, dentro de `src/components/Estrutura.tsx` (menu).
@@ -44,7 +45,7 @@ npm run lint && npm test && npm run build
 
 As três últimas verificações também rodam no GitHub Actions a cada push. Os testes usam uma API falsa em memória (`src/test/apiFalsa.ts`); o app em desenvolvimento precisa da API de verdade, e o README dela explica como subir.
 
-Para ver o app sem a API, use `npm run demo`: dados fictícios em memória, qualquer login entra e recarregar desfaz tudo. `npm run build:demo` gera a mesma versão em `dist/`. O código fica em `src/demo` e só é carregado por `main.tsx` nesse modo. **Quando a API ganhar campo ou rota, atualize também `src/demo/api.ts`.**
+Para ver o app sem a API, use `npm run demo`: dados fictícios em memória, entra-se na gestão com um botão, sem senha, e recarregar desfaz tudo. `npm run build:demo` gera a mesma versão em `dist/`. Na Vercel, `npm run build:site` (definido em `vercel.json`) publica o portal na raiz e a demonstração em `/demo`. O código fica em `src/demo` e só é carregado por `main.tsx` nesse modo. **Quando a API ganhar campo ou rota, atualize também `src/demo/api.ts`.**
 
 ## Fluxo de branches
 
@@ -79,6 +80,9 @@ Bernardo pediu commits sem abrir pull request.
 - **A lista completa de despesas fica no navegador.** `/despesas` devolve tudo, e painel, totais, busca e gráficos saem dessa lista. Se a API ganhar busca e paginação, mudam `src/hooks/dados.ts` e a tela Despesas.
 - **Meses e gráficos usam `data_despesa`**, o dia em que o gasto aconteceu. `created_at` é só o momento do cadastro e aparece apenas na página da despesa. As despesas anteriores ao campo receberam da API o dia do cadastro. No formulário a data começa vazia, para um gasto antigo não ir parar no mês atual por descuido.
 - **Sessão:** o token fica no `localStorage`. Um 401 com token gravado apaga o token e dispara `EVENTO_SESSAO_EXPIRADA`, que avisa a pessoa. `ExigeLogin` protege as rotas de gestão e devolve a pessoa à página pedida.
+- **CPF:** sem login, a API manda `***.456.789-**`. Por isso `SessaoProvider` busca fornecedores e despesas de novo ao entrar, ao sair e quando a sessão vence; sem isso, a edição abriria com o número incompleto.
+- **Demonstração:** divide o endereço com o portal, então usa outra chave de token (`demo.token`). `DEMONSTRACAO`, em `src/lib/demonstracao.ts`, liga o aviso no topo e a entrada sem senha.
+- **Comprovantes de exemplo:** as oito maiores despesas usam fotos prontas, com o valor no nome do arquivo (`src/demo/comprovantes`); as outras, um PDF montado em `src/demo/recibo.ts`. A API tem as mesmas fotos e o mesmo recibo: mude nos dois lugares.
 - **Rascunho:** se a sessão vence com o formulário de despesa aberto, `useGuardarRascunho` guarda os campos na memória e `useRascunho` os devolve depois do login.
 - **Excluir** usa `useExcluir`, não `useSalvar`: a página do registro some quando ele sai da lista, então a navegação acontece antes.
 - **Erro inesperado** cai em `LimiteDeErro`, em volta das telas (o menu continua) e do app inteiro. Filtros inválidos na URL são descartados por `filtrosValidos`.
@@ -108,4 +112,5 @@ Bernardo pediu commits sem abrir pull request.
 - Conferir no aparelho o envio de comprovante pela câmera. Os testes cobrem o envio, a desistência e a falha, com a câmera simulada.
 - Conferir no aparelho o que só foi testado com os plugins simulados: abrir PDF e imagem no leitor do aparelho, compartilhar, e o botão voltar (fecha janela, volta de tela, minimiza).
 - Criar as telas de troca de senha e de histórico de alterações. A API já oferece as duas (`PUT /me/senha` e `GET /auditoria`).
-- Publicar a API. Sem ela, a versão publicada não tem dados. Bernardo disse que não há urgência.
+- Pôr no README da API e na descrição dos repositórios o endereço público dela, publicada na Railway.
+- Trocar o APK público, que ainda é o da versão original.

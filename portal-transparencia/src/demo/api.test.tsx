@@ -62,3 +62,31 @@ it('guarda, troca e apaga o comprovante', async () => {
 it('recusa um registro que não existe', async () => {
   await expect(fornecedoresService.excluir(999)).rejects.toMatchObject({ response: { status: 404 } })
 })
+
+it('já vem com recibos de exemplo, em PDF e em foto, e deixa algumas despesas sem', async () => {
+  const despesas = await despesasService.listar()
+  const tipos = despesas.map((d) => d.comprovante_mime)
+  expect(tipos.filter((t) => t === 'image/png')).toHaveLength(8)
+  expect(tipos.filter((t) => t === null).length).toBeGreaterThan(20)
+
+  const recibo = await comprovanteService.baixar(despesas.find((d) => d.comprovante_mime === 'application/pdf')!.id)
+  expect(recibo.type).toBe('application/pdf')
+  expect(recibo.size).toBeGreaterThan(1000)
+})
+
+it('mostra o CPF inteiro só enquanto a pessoa está com login', async () => {
+  const { id } = await fornecedoresService.criar({ name: 'Ana Souza', document: '529.982.247-25' })
+  const pessoa = abrir(`/fornecedores/${id}`)
+  expect(await screen.findByText('***.982.247-**')).toBeVisible()
+
+  await pessoa.click(screen.getByRole('button', { name: 'Conta e aparência' }))
+  await pessoa.click(await screen.findByRole('link', { name: 'Entrar' }))
+  await pessoa.type(await screen.findByLabelText('E-mail'), 'visita@example.com')
+  await pessoa.type(screen.getByLabelText('Senha'), 'qualquer{Enter}')
+  expect(await screen.findByText('529.982.247-25')).toBeVisible()
+
+  await pessoa.click(screen.getByRole('button', { name: /Conta e aparência \(/ }))
+  await pessoa.click(await screen.findByRole('button', { name: 'Sair' }))
+  expect(await screen.findByText('***.982.247-**')).toBeVisible()
+  expect(screen.queryByText('529.982.247-25')).toBeNull()
+})

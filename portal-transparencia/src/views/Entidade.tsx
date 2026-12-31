@@ -55,6 +55,7 @@ export default function Entidade({ tipo }: { tipo: TipoEntidade }) {
             </Link>
             <h1 className="mt-2 max-w-3xl text-4xl sm:text-5xl">{atual.name}</h1>
             {'document' in atual && <p className="numeros mt-2 text-lg">{String(atual.document)}</p>}
+            {'document' in atual && String(atual.document).includes('*') && <p className="mt-1">O CPF aparece incompleto para proteger a pessoa.</p>}
             <p className="mt-5 max-w-xl text-lg">
               {minhas.length === 0 ? 'Ainda não tem despesas registradas.' : (
                 <>

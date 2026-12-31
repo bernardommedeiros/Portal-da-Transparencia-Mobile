@@ -7,7 +7,7 @@ import { Share } from '@capacitor/share'
 
 export const noAparelho = () => Capacitor.isNativePlatform()
 
-const SITE = (import.meta.env.VITE_SITE_URL || 'https://portal-da-transparencia-mobile.vercel.app').replace(/\/$/, '')
+export const SITE = (import.meta.env.VITE_SITE_URL || 'https://portal-da-transparencia-mobile.vercel.app').replace(/\/$/, '')
 
 /** No app instalado o endereço é `https://localhost`, que não abre em nenhum outro lugar. */
 export const enderecoPublico = () =>
