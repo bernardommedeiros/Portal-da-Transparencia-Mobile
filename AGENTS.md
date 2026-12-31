@@ -123,6 +123,6 @@ Bernardo pediu commits sem abrir pull request.
 - Conferir no aparelho o envio de comprovante pela câmera. Os testes cobrem o envio, a desistência e a falha, com a câmera simulada.
 - Conferir no aparelho o que só foi testado com os plugins simulados: abrir PDF e imagem no leitor do aparelho, compartilhar um link e a planilha, e o botão voltar (fecha janela, volta de tela, minimiza).
 - Criar as telas de troca de senha e de histórico de alterações. A API já oferece as duas (`PUT /me/senha` e `GET /auditoria`).
-- Testar o assistente com a API e a IA de verdade, e só então ligá-lo.
+- Ligar o assistente na homologação. Ele já foi testado com o Gemini de verdade, na máquina de desenvolvimento, em 31/12/2026; falta a chave no painel da hospedagem e um endereço da API de homologação.
 - Pôr no README da API e na descrição dos repositórios o endereço público dela, publicada na Railway.
 - Trocar o APK público, que ainda é o da versão original.
